@@ -1,9 +1,18 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:project_app/Customer.dart';
 import 'dart:ui';
 import 'package:project_app/Cars.dart';
-
+//import 'clients_data.dart';
 import 'package:project_app/Employee.dart';
+import 'Client.dart';
+import 'mployee.dart';
+
+List<mployee> employeesList = []; // القائمة المشتركة للموظفين
+
+List<Client> clientsList = [];
 
 class Manager extends StatefulWidget {
   const Manager({super.key});
@@ -506,39 +515,215 @@ class ManageEmployee extends StatelessWidget {
   }
 }
 
-class UpdateEmployee extends StatelessWidget {
+class UpdateEmployee extends StatefulWidget {
   const UpdateEmployee({super.key});
-  final List<Map<String, String>> cars = const [
-    {'image': 'assets/images/toyota.png', 'name': 'Toyota'},
-    {'image': 'assets/images/honda.png', 'name': 'Honda'},
-    {'image': 'assets/images/kia.png', 'name': 'Kia'},
-    {'image': 'assets/images/ford.png', 'name': 'Ford'},
-    {'image': 'assets/images/rangrover.png', 'name': 'Range Rover'},
-    {'image': 'assets/images/jeep.png', 'name': 'Jeep'},
-    {'image': 'assets/images/skoda.png', 'name': 'Skoda'},
-    {'image': 'assets/images/Acura.png', 'name': 'Acura'},
-    {'image': 'assets/images/nissan.png', 'name': 'Nissan'},
-    {'image': 'assets/images/volkswagen.png', 'name': 'Volkswagen'},
-    {'image': 'assets/images/subaru.png', 'name': 'Subaru'},
-    {'image': 'assets/images/lexus.png', 'name': 'Lexus'},
-    {'image': 'assets/images/bmw.png', 'name': 'BMW'},
-    {'image': 'assets/images/tesla.png', 'name': 'Tesla'},
-    {'image': 'assets/images/audi.png', 'name': 'Audi'},
-    {'image': 'assets/images/chevrolet.png', 'name': 'Chevrolet'},
-    {'image': 'assets/images/mustang.png', 'name': 'Mustang'},
-    {'image': 'assets/images/Jaguar.png', 'name': 'Jaguar'},
-    {'image': 'assets/images/dodge.png', 'name': 'Dodge'},
-    {'image': 'assets/images/RollsRoyce.png', 'name': 'Rolls Royce'},
-    {'image': 'assets/images/maserati.png', 'name': 'Maserati'},
-    {'image': 'assets/images/ferrari.png', 'name': 'Ferrari'},
-    {'image': 'assets/images/lamp.png', 'name': 'Lamborghini'},
-    {'image': 'assets/images/porsche.png', 'name': 'Porsche'},
-    {'image': 'assets/images/mclaren.png', 'name': 'McLaren'},
-    {'image': 'assets/images/astonmartin.png', 'name': 'Aston Martin'},
-    {'image': 'assets/images/buggati.png', 'name': 'Bugatti'},
-    {'image': 'assets/images/mercedes.png', 'name': 'Mercedes'},
-    {'image': 'assets/images/bentley.png', 'name': 'Bentley'},
-  ];
+
+  @override
+  State<UpdateEmployee> createState() => _UpdateEmployeeState();
+}
+
+class _UpdateEmployeeState extends State<UpdateEmployee> {
+  final _formKey = GlobalKey<FormState>();
+
+  final TextEditingController emailController = TextEditingController();
+  final TextEditingController nameController = TextEditingController();
+  final TextEditingController passwordController = TextEditingController();
+
+  mployee? loadedEmployee;
+  File? selectedImageFile;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        backgroundColor: Colors.black,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () => Navigator.pop(context),
+        ),
+        title: const Text('WheelHouse'),
+      ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(20),
+        child: Form(
+          key: _formKey,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // 🔑 EMAIL
+              TextFormField(
+                controller: emailController,
+                textAlign: TextAlign.center,
+                decoration: _inputDecoration('Employee Email'),
+                validator: (v) => v == null || v.isEmpty ? 'Enter email' : null,
+              ),
+              const SizedBox(height: 10),
+              ElevatedButton(
+                onPressed: _loadEmployee,
+                child: const Text('Load Employee'),
+              ),
+              const SizedBox(height: 20),
+
+              // NAME
+              TextFormField(
+                controller: nameController,
+                textAlign: TextAlign.center,
+                decoration: _inputDecoration('Employee Name'),
+                validator: (v) => v == null || v.isEmpty ? 'Enter name' : null,
+              ),
+              const SizedBox(height: 20),
+
+              // PASSWORD
+              TextFormField(
+                controller: passwordController,
+                obscureText: true,
+                textAlign: TextAlign.center,
+                decoration: _inputDecoration('Employee Password'),
+                validator: (v) =>
+                    v == null || v.isEmpty ? 'Enter password' : null,
+              ),
+              const SizedBox(height: 20),
+
+              // IMAGE PICKER
+              SizedBox(
+                height: 220,
+                child: ListView(
+                  scrollDirection: Axis.horizontal,
+                  children: [
+                    imagePickerBox(
+                      'Tap to upload Employee Image',
+                      (file) {
+                        setState(() {
+                          selectedImageFile = file;
+                        });
+                      },
+                      selectedImageFile,
+                      loadedEmployee?.imageUrl,
+                    ),
+                  ],
+                ),
+              ),
+
+              const SizedBox(height: 20),
+              ElevatedButton(
+                onPressed: _updateEmployee,
+                child: const Text('Update Employee'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  // تحميل بيانات الموظف
+  void _loadEmployee() {
+    String email = emailController.text.trim();
+    try {
+      loadedEmployee = employeesList.firstWhere((e) => e.email == email);
+      setState(() {
+        nameController.text = loadedEmployee!.fullName;
+        passwordController.text = loadedEmployee!.password;
+        selectedImageFile = null; // الصورة الجديدة لم تختار بعد
+      });
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Employee loaded')));
+    } catch (e) {
+      loadedEmployee = null;
+      nameController.clear();
+      passwordController.clear();
+      selectedImageFile = null;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Employee not found')));
+    }
+  }
+
+  // تحديث بيانات الموظف
+  void _updateEmployee() {
+    if (!_formKey.currentState!.validate() || loadedEmployee == null) return;
+
+    int index = employeesList.indexWhere(
+      (e) => e.email == loadedEmployee!.email,
+    );
+
+    setState(() {
+      employeesList[index] = mployee(
+        email: loadedEmployee!.email,
+        fullName: nameController.text.trim(),
+        password: passwordController.text.trim(),
+        imageUrl: selectedImageFile?.path ?? loadedEmployee!.imageUrl,
+      );
+    });
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Employee updated successfully')),
+    );
+  }
+
+  InputDecoration _inputDecoration(String hint) {
+    return InputDecoration(
+      hintText: hint,
+      filled: true,
+      fillColor: Colors.grey.withOpacity(0.1),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(30),
+        borderSide: BorderSide.none,
+      ),
+      contentPadding: const EdgeInsets.all(20),
+    );
+  }
+
+  // WIDGET للصورة
+  Widget imagePickerBox(
+    String hint,
+    Function(File) onImageSelected,
+    File? selectedFile,
+    String? existingImagePath,
+  ) {
+    return GestureDetector(
+      onTap: () async {
+        final picker = ImagePicker();
+        final pickedFile = await picker.pickImage(source: ImageSource.gallery);
+        if (pickedFile != null) {
+          onImageSelected(File(pickedFile.path));
+        }
+      },
+      child: Container(
+        width: 200,
+        margin: const EdgeInsets.all(10),
+        decoration: BoxDecoration(
+          color: Colors.grey.withOpacity(0.2),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: Colors.black12),
+        ),
+        child: selectedFile != null
+            ? Image.file(selectedFile, fit: BoxFit.cover)
+            : (existingImagePath != null && existingImagePath.isNotEmpty
+                  ? Image.file(File(existingImagePath), fit: BoxFit.cover)
+                  : Center(child: Text(hint, textAlign: TextAlign.center))),
+      ),
+    );
+  }
+}
+
+class AddEmployee extends StatefulWidget {
+  const AddEmployee({super.key});
+
+  @override
+  State<AddEmployee> createState() => _AddEmployeeState();
+}
+
+class _AddEmployeeState extends State<AddEmployee> {
+  final _formKey = GlobalKey<FormState>();
+
+  final TextEditingController nameController = TextEditingController();
+  final TextEditingController emailController = TextEditingController();
+  final TextEditingController passwordController = TextEditingController();
+
+  File? selectedImageFile;
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -546,12 +731,7 @@ class UpdateEmployee extends StatelessWidget {
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           color: const Color.fromARGB(210, 136, 132, 132),
-          onPressed: () {
-            Navigator.pushReplacement(
-              context,
-              MaterialPageRoute(builder: (context) => const ManagerSign()),
-            );
-          },
+          onPressed: () => Navigator.pop(context),
         ),
         backgroundColor: Colors.black,
         title: Row(
@@ -582,118 +762,115 @@ class UpdateEmployee extends StatelessWidget {
           Positioned.fill(
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: TextField(
-                      textAlign: TextAlign.center,
-                      decoration: InputDecoration(
-                        hintText: 'Employee Name',
-                        filled: true,
-                        fillColor: const Color.fromARGB(
-                          255,
-                          162,
-                          148,
-                          148,
-                        ).withOpacity(0.1),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(30),
-                          borderSide: BorderSide.none,
-                        ),
-                        contentPadding: const EdgeInsets.all(20),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: TextField(
-                      textAlign: TextAlign.center,
-                      decoration: InputDecoration(
-                        hintText: 'Employee Email',
-                        filled: true,
-                        fillColor: const Color.fromARGB(
-                          255,
-                          174,
-                          165,
-                          165,
-                        ).withOpacity(0.1),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(30),
-                          borderSide: BorderSide.none,
-                        ),
-                        contentPadding: const EdgeInsets.all(20),
-                      ),
-                    ),
-                  ),
-
-                  const SizedBox(height: 20),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: TextField(
-                      textAlign: TextAlign.center,
-                      decoration: InputDecoration(
-                        hintText: 'Employee Password',
-                        filled: true,
-                        fillColor: const Color.fromARGB(
-                          255,
-                          174,
-                          165,
-                          165,
-                        ).withOpacity(0.1),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(30),
-                          borderSide: BorderSide.none,
-                        ),
-                        contentPadding: const EdgeInsets.all(20),
-                      ),
-                    ),
-                  ),
-
-                  const SizedBox(height: 20),
-
-                  SizedBox(
-                    height: 220,
-                    child: ListView(
-                      scrollDirection: Axis.horizontal,
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    // NAME
+                    Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 20),
-                      children: [uploadBox('Tap to upload Employee Image')],
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.all(30),
-                    child: ElevatedButton(
-                      onPressed: () {},
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color.fromARGB(
-                          255,
-                          180,
-                          180,
-                          180,
-                        ),
-                        padding: const EdgeInsets.symmetric(
-                          vertical: 14,
-                          horizontal: 20,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(30),
-                        ),
-                      ),
-                      child: const Text(
-                        'Update Employee',
-                        style: TextStyle(
-                          color: Color.fromARGB(255, 90, 90, 90),
-                          fontSize: 18,
-                          fontStyle: FontStyle.italic,
-                          fontWeight: FontWeight.bold,
-                        ),
+                      child: TextFormField(
+                        controller: nameController,
+                        textAlign: TextAlign.center,
+                        validator: (value) => value == null || value.isEmpty
+                            ? 'Enter employee name'
+                            : null,
+                        decoration: _inputDecoration('Employee Name'),
                       ),
                     ),
-                  ),
-                ],
+
+                    const SizedBox(height: 20),
+
+                    // EMAIL
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      child: TextFormField(
+                        controller: emailController,
+                        textAlign: TextAlign.center,
+                        validator: (value) {
+                          if (value == null || value.isEmpty)
+                            return 'Enter email';
+                          if (!value.contains('@')) return 'Invalid email';
+                          return null;
+                        },
+                        decoration: _inputDecoration('Employee Email'),
+                      ),
+                    ),
+
+                    const SizedBox(height: 20),
+
+                    // PASSWORD
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      child: TextFormField(
+                        controller: passwordController,
+                        obscureText: true,
+                        textAlign: TextAlign.center,
+                        validator: (value) {
+                          if (value == null || value.isEmpty)
+                            return 'Enter password';
+                          if (value.length < 6)
+                            return 'Password must be at least 6 characters';
+                          return null;
+                        },
+                        decoration: _inputDecoration('Employee Password'),
+                      ),
+                    ),
+
+                    const SizedBox(height: 20),
+
+                    // IMAGE PICKER
+                    SizedBox(
+                      height: 220,
+                      child: ListView(
+                        scrollDirection: Axis.horizontal,
+                        padding: const EdgeInsets.symmetric(horizontal: 20),
+                        children: [
+                          imagePickerBox('Tap to upload Employee Image', (
+                            file,
+                          ) {
+                            setState(() {
+                              selectedImageFile = file;
+                            });
+                          }, selectedImageFile),
+                        ],
+                      ),
+                    ),
+
+                    // ADD BUTTON
+                    Padding(
+                      padding: const EdgeInsets.all(30),
+                      child: ElevatedButton(
+                        onPressed: _addEmployee,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color.fromARGB(
+                            255,
+                            180,
+                            180,
+                            180,
+                          ),
+                          padding: const EdgeInsets.symmetric(
+                            vertical: 14,
+                            horizontal: 20,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(30),
+                          ),
+                        ),
+                        child: const Text(
+                          'Add Employee',
+                          style: TextStyle(
+                            color: Color.fromARGB(255, 90, 90, 90),
+                            fontSize: 18,
+                            fontStyle: FontStyle.italic,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -701,330 +878,185 @@ class UpdateEmployee extends StatelessWidget {
       ),
     );
   }
+
+  void _addEmployee() {
+    if (!_formKey.currentState!.validate()) return;
+
+    bool exists = employeesList.any(
+      (emp) => emp.email == emailController.text.trim(),
+    );
+
+    if (exists) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Email already exists')));
+      return;
+    }
+
+    setState(() {
+      employeesList.add(
+        mployee(
+          email: emailController.text.trim(),
+          fullName: nameController.text.trim(),
+          password: passwordController.text.trim(),
+          imageUrl: selectedImageFile?.path ?? '',
+        ),
+      );
+    });
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Employee added successfully')),
+    );
+
+    nameController.clear();
+    emailController.clear();
+    passwordController.clear();
+    setState(() => selectedImageFile = null);
+  }
+
+  // INPUT DECORATION
+  InputDecoration _inputDecoration(String hint) {
+    return InputDecoration(
+      hintText: hint,
+      filled: true,
+      fillColor: const Color.fromARGB(255, 162, 148, 148).withOpacity(0.1),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(30),
+        borderSide: BorderSide.none,
+      ),
+      contentPadding: const EdgeInsets.all(20),
+    );
+  }
 }
 
-Widget uploadBox(String text) {
-  return Padding(
-    padding: const EdgeInsets.only(right: 20),
-    child: GestureDetector(
-      onTap: () {},
-      child: Container(
-        width: 220,
-        height: 200,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20),
-          color: const Color.fromARGB(255, 203, 194, 194),
-        ),
-        child: Center(
-          child: Text(
-            text,
-            textAlign: TextAlign.center,
-            style: TextStyle(color: Colors.grey[700]),
-          ),
-        ),
+// WIDGET لاختيار الصور
+Widget imagePickerBox(
+  String type,
+  Function(File) onImageSelected,
+  File? imageFile,
+) {
+  return GestureDetector(
+    onTap: () async {
+      final picker = ImagePicker();
+      final pickedFile = await picker.pickImage(source: ImageSource.gallery);
+      if (pickedFile != null) onImageSelected(File(pickedFile.path));
+    },
+    child: Container(
+      width: 200,
+      margin: const EdgeInsets.only(right: 10),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(20),
+        color: Colors.white.withOpacity(0.1),
+        border: Border.all(color: Colors.grey),
       ),
+      child: imageFile != null
+          ? Image.file(imageFile, fit: BoxFit.cover)
+          : Center(child: Text(type, textAlign: TextAlign.center)),
     ),
   );
 }
 
-class AddEmployee extends StatelessWidget {
-  const AddEmployee({super.key});
+class AddCustomer extends StatefulWidget {
+  const AddCustomer({super.key});
+
+  @override
+  State<AddCustomer> createState() => _AddCustomerState();
+}
+
+class _AddCustomerState extends State<AddCustomer> {
+  final _formKey = GlobalKey<FormState>();
+  final TextEditingController nameController = TextEditingController();
+  final TextEditingController emailController = TextEditingController();
+  final TextEditingController passwordController = TextEditingController();
+
+  File? selectedImageFile;
+  String? selectedImagePath;
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          color: const Color.fromARGB(210, 136, 132, 132),
-          onPressed: () {
-            Navigator.pushReplacement(
-              context,
-              MaterialPageRoute(builder: (context) => const ManagerSign()),
-            );
-          },
-        ),
-        backgroundColor: Colors.black,
-        title: Row(
-          children: [
-            Image.asset('assets/images/brand.png', height: 40),
-            const SizedBox(width: 10),
-            const Text(
-              'WheelHouse',
-              style: TextStyle(
-                fontFamily: 'Times New Roman',
-                fontSize: 24,
-                color: Color.fromARGB(211, 173, 168, 168),
-                fontWeight: FontWeight.bold,
-                fontStyle: FontStyle.italic,
-              ),
-            ),
-          ],
-        ),
+    return Scaffold(appBar: _buildAppBar(), body: _buildBody());
+  }
+
+  AppBar _buildAppBar() {
+    return AppBar(
+      leading: IconButton(
+        icon: const Icon(Icons.arrow_back),
+        color: const Color.fromARGB(210, 136, 132, 132),
+        onPressed: () {
+          Navigator.pop(context);
+        },
       ),
-      body: Stack(
+      backgroundColor: Colors.black,
+      title: Row(
         children: [
-          Positioned.fill(
-            child: Image.asset(
-              'assets/images/managerback.png',
-              fit: BoxFit.cover,
-            ),
-          ),
-          Positioned.fill(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: TextField(
-                      textAlign: TextAlign.center,
-                      decoration: InputDecoration(
-                        hintText: 'Employee Name',
-                        filled: true,
-                        fillColor: const Color.fromARGB(
-                          255,
-                          162,
-                          148,
-                          148,
-                        ).withOpacity(0.1),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(30),
-                          borderSide: BorderSide.none,
-                        ),
-                        contentPadding: const EdgeInsets.all(20),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: TextField(
-                      textAlign: TextAlign.center,
-                      decoration: InputDecoration(
-                        hintText: 'Employee Email',
-                        filled: true,
-                        fillColor: const Color.fromARGB(
-                          255,
-                          210,
-                          207,
-                          207,
-                        ).withOpacity(0.1),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(30),
-                          borderSide: BorderSide.none,
-                        ),
-                        contentPadding: const EdgeInsets.all(20),
-                      ),
-                    ),
-                  ),
-
-                  const SizedBox(height: 20),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: TextField(
-                      textAlign: TextAlign.center,
-                      decoration: InputDecoration(
-                        hintText: 'Employee Password',
-                        filled: true,
-                        fillColor: const Color.fromARGB(
-                          255,
-                          174,
-                          165,
-                          165,
-                        ).withOpacity(0.1),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(30),
-                          borderSide: BorderSide.none,
-                        ),
-                        contentPadding: const EdgeInsets.all(20),
-                      ),
-                    ),
-                  ),
-
-                  const SizedBox(height: 20),
-
-                  SizedBox(
-                    height: 220,
-                    child: ListView(
-                      scrollDirection: Axis.horizontal,
-                      padding: const EdgeInsets.symmetric(horizontal: 20),
-                      children: [uploadBox('Tap to upload Employee Image')],
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.all(30),
-                    child: ElevatedButton(
-                      onPressed: () {},
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color.fromARGB(
-                          255,
-                          180,
-                          180,
-                          180,
-                        ),
-                        padding: const EdgeInsets.symmetric(
-                          vertical: 14,
-                          horizontal: 20,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(30),
-                        ),
-                      ),
-                      child: const Text(
-                        'Add Employee',
-                        style: TextStyle(
-                          color: Color.fromARGB(255, 90, 90, 90),
-                          fontSize: 18,
-                          fontStyle: FontStyle.italic,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+          Image.asset('assets/images/brand.png', height: 40),
+          const SizedBox(width: 10),
+          const Text(
+            'WheelHouse',
+            style: TextStyle(
+              fontFamily: 'Times New Roman',
+              fontSize: 24,
+              color: Color.fromARGB(211, 173, 168, 168),
+              fontWeight: FontWeight.bold,
+              fontStyle: FontStyle.italic,
             ),
           ),
         ],
       ),
     );
   }
-}
 
-class AddCustomer extends StatelessWidget {
-  const AddCustomer({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          color: const Color.fromARGB(210, 136, 132, 132),
-          onPressed: () {
-            Navigator.pushReplacement(
-              context,
-              MaterialPageRoute(builder: (context) => const ManagerSign()),
-            );
-          },
-        ),
-        backgroundColor: Colors.black,
-        title: Row(
-          children: [
-            Image.asset('assets/images/brand.png', height: 40),
-            const SizedBox(width: 10),
-            const Text(
-              'WheelHouse',
-              style: TextStyle(
-                fontFamily: 'Times New Roman',
-                fontSize: 24,
-                color: Color.fromARGB(211, 173, 168, 168),
-                fontWeight: FontWeight.bold,
-                fontStyle: FontStyle.italic,
-              ),
-            ),
-          ],
-        ),
-      ),
-      body: Stack(
-        children: [
-          Positioned.fill(
-            child: Image.asset(
-              'assets/images/managerback.png',
-              fit: BoxFit.cover,
-            ),
+  Widget _buildBody() {
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: Image.asset(
+            'assets/images/managerback.png',
+            fit: BoxFit.cover,
           ),
-          Positioned.fill(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(20),
+        ),
+        Positioned.fill(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(20),
+            child: Form(
+              key: _formKey,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: TextField(
-                      textAlign: TextAlign.center,
-                      decoration: InputDecoration(
-                        hintText: 'Customer Name',
-                        filled: true,
-                        fillColor: const Color.fromARGB(
-                          255,
-                          162,
-                          148,
-                          148,
-                        ).withOpacity(0.1),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(30),
-                          borderSide: BorderSide.none,
-                        ),
-                        contentPadding: const EdgeInsets.all(20),
-                      ),
-                    ),
+                  _buildTextField(nameController, 'Customer Name'),
+                  const SizedBox(height: 20),
+                  _buildTextField(
+                    emailController,
+                    'Customer Email',
+                    isEmail: true,
                   ),
                   const SizedBox(height: 20),
-
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: TextField(
-                      textAlign: TextAlign.center,
-                      decoration: InputDecoration(
-                        hintText: 'Customer Email',
-                        filled: true,
-                        fillColor: const Color.fromARGB(
-                          255,
-                          210,
-                          207,
-                          207,
-                        ).withOpacity(0.1),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(30),
-                          borderSide: BorderSide.none,
-                        ),
-                        contentPadding: const EdgeInsets.all(20),
-                      ),
-                    ),
+                  _buildTextField(
+                    passwordController,
+                    'Customer Password',
+                    isPassword: true,
                   ),
-
                   const SizedBox(height: 20),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: TextField(
-                      textAlign: TextAlign.center,
-                      decoration: InputDecoration(
-                        hintText: 'Customer Password',
-                        filled: true,
-                        fillColor: const Color.fromARGB(
-                          255,
-                          174,
-                          165,
-                          165,
-                        ).withOpacity(0.1),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(30),
-                          borderSide: BorderSide.none,
-                        ),
-                        contentPadding: const EdgeInsets.all(20),
-                      ),
-                    ),
-                  ),
-
-                  const SizedBox(height: 20),
-
+                  // IMAGE PICKER
                   SizedBox(
                     height: 220,
                     child: ListView(
                       scrollDirection: Axis.horizontal,
                       padding: const EdgeInsets.symmetric(horizontal: 20),
-                      children: [uploadBox('Tap to upload Customer Image')],
+                      children: [
+                        imagePickerBox('Tap to upload Customer Image', (file) {
+                          setState(() {
+                            selectedImageFile = file;
+                            selectedImagePath = file.path;
+                          });
+                        }, selectedImageFile),
+                      ],
                     ),
                   ),
                   Padding(
                     padding: const EdgeInsets.all(30),
                     child: ElevatedButton(
-                      onPressed: () {},
+                      onPressed: _addCustomer,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color.fromARGB(
                           255,
@@ -1055,14 +1087,125 @@ class AddCustomer extends StatelessWidget {
               ),
             ),
           ),
-        ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildTextField(
+    TextEditingController controller,
+    String hint, {
+    bool isEmail = false,
+    bool isPassword = false,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: TextFormField(
+        controller: controller,
+        obscureText: isPassword,
+        textAlign: TextAlign.center,
+        validator: (value) {
+          if (value == null || value.isEmpty) return 'Enter $hint';
+          if (isEmail && !value.contains('@')) return 'Invalid email';
+          if (isPassword && value.length < 6)
+            return 'Password must be at least 6 characters';
+          return null;
+        },
+        decoration: InputDecoration(
+          hintText: hint,
+          filled: true,
+          fillColor: const Color.fromARGB(255, 162, 148, 148).withOpacity(0.1),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(30),
+            borderSide: BorderSide.none,
+          ),
+          contentPadding: const EdgeInsets.all(20),
+        ),
+      ),
+    );
+  }
+
+  void _addCustomer() {
+    if (!_formKey.currentState!.validate()) return;
+
+    final String name = nameController.text.trim();
+    final String email = emailController.text.trim();
+    final String password = passwordController.text.trim();
+
+    if (clientsList.any((c) => c.email == email)) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Email already exists')));
+      return;
+    }
+
+    setState(() {
+      clientsList.add(
+        Client(
+          fullName: name,
+          email: email,
+          password: password,
+          imageUrl: selectedImagePath ?? '',
+        ),
+      );
+    });
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Customer added successfully')),
+    );
+
+    nameController.clear();
+    emailController.clear();
+    passwordController.clear();
+    selectedImageFile = null;
+    selectedImagePath = null;
+  }
+
+  Widget imagePickerBox(String hint, Function(File) onPicked, File? imageFile) {
+    return GestureDetector(
+      onTap: () async {
+        final XFile? pickedFile = await ImagePicker().pickImage(
+          source: ImageSource.gallery,
+        );
+        if (pickedFile != null) {
+          onPicked(File(pickedFile.path));
+        }
+      },
+      child: Container(
+        width: 180,
+        margin: const EdgeInsets.only(right: 15),
+        decoration: BoxDecoration(
+          color: Colors.grey[300],
+          borderRadius: BorderRadius.circular(15),
+        ),
+        child: imageFile != null
+            ? ClipRRect(
+                borderRadius: BorderRadius.circular(15),
+                child: Image.file(imageFile, fit: BoxFit.cover),
+              )
+            : Center(child: Text(hint, textAlign: TextAlign.center)),
       ),
     );
   }
 }
 
-class UpdateCustomer extends StatelessWidget {
+class UpdateCustomer extends StatefulWidget {
   const UpdateCustomer({super.key});
+
+  @override
+  State<UpdateCustomer> createState() => _UpdateCustomerState();
+}
+
+class _UpdateCustomerState extends State<UpdateCustomer> {
+  final _formKey = GlobalKey<FormState>();
+
+  final TextEditingController emailController = TextEditingController();
+  final TextEditingController nameController = TextEditingController();
+  final TextEditingController passwordController = TextEditingController();
+
+  File? selectedImageFile;
+  String? selectedImagePath;
+  Client? loadedClient;
 
   @override
   Widget build(BuildContext context) {
@@ -1072,10 +1215,7 @@ class UpdateCustomer extends StatelessWidget {
           icon: const Icon(Icons.arrow_back),
           color: const Color.fromARGB(210, 136, 132, 132),
           onPressed: () {
-            Navigator.pushReplacement(
-              context,
-              MaterialPageRoute(builder: (context) => const ManagerSign()),
-            );
+            Navigator.pop(context);
           },
         ),
         backgroundColor: Colors.black,
@@ -1107,122 +1247,230 @@ class UpdateCustomer extends StatelessWidget {
           Positioned.fill(
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: TextField(
-                      textAlign: TextAlign.center,
-                      decoration: InputDecoration(
-                        hintText: 'Customer Name',
-                        filled: true,
-                        fillColor: const Color.fromARGB(
-                          255,
-                          162,
-                          148,
-                          148,
-                        ).withOpacity(0.1),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(30),
-                          borderSide: BorderSide.none,
-                        ),
-                        contentPadding: const EdgeInsets.all(20),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: TextField(
-                      textAlign: TextAlign.center,
-                      decoration: InputDecoration(
-                        hintText: 'Customer Email',
-                        filled: true,
-                        fillColor: const Color.fromARGB(
-                          255,
-                          210,
-                          207,
-                          207,
-                        ).withOpacity(0.1),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(30),
-                          borderSide: BorderSide.none,
-                        ),
-                        contentPadding: const EdgeInsets.all(20),
-                      ),
-                    ),
-                  ),
-
-                  const SizedBox(height: 20),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: TextField(
-                      textAlign: TextAlign.center,
-                      decoration: InputDecoration(
-                        hintText: 'Customer Password',
-                        filled: true,
-                        fillColor: const Color.fromARGB(
-                          255,
-                          174,
-                          165,
-                          165,
-                        ).withOpacity(0.1),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(30),
-                          borderSide: BorderSide.none,
-                        ),
-                        contentPadding: const EdgeInsets.all(20),
-                      ),
-                    ),
-                  ),
-
-                  const SizedBox(height: 20),
-
-                  SizedBox(
-                    height: 220,
-                    child: ListView(
-                      scrollDirection: Axis.horizontal,
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    /// EMAIL
+                    Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 20),
-                      children: [uploadBox('Tap to upload Customer Image')],
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.all(30),
-                    child: ElevatedButton(
-                      onPressed: () {},
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color.fromARGB(
-                          255,
-                          180,
-                          180,
-                          180,
-                        ),
-                        padding: const EdgeInsets.symmetric(
-                          vertical: 14,
-                          horizontal: 20,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(30),
-                        ),
-                      ),
-                      child: const Text(
-                        'Update Customer',
-                        style: TextStyle(
-                          color: Color.fromARGB(255, 90, 90, 90),
-                          fontSize: 18,
-                          fontStyle: FontStyle.italic,
-                          fontWeight: FontWeight.bold,
-                        ),
+                      child: TextFormField(
+                        controller: emailController,
+                        textAlign: TextAlign.center,
+                        validator: (v) {
+                          if (v == null || v.isEmpty) {
+                            return 'Enter email';
+                          }
+                          return null;
+                        },
+                        decoration: _decoration('Customer Email'),
                       ),
                     ),
-                  ),
-                ],
+                    const SizedBox(height: 10),
+
+                    /// LOAD BUTTON
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 80),
+                      child: ElevatedButton(
+                        onPressed: _loadCustomer,
+                        child: const Text('Load'),
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+
+                    /// NAME
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      child: TextFormField(
+                        controller: nameController,
+                        textAlign: TextAlign.center,
+                        validator: (v) {
+                          if (v == null || v.isEmpty) {
+                            return 'Enter name';
+                          }
+                          return null;
+                        },
+                        decoration: _decoration('Customer Name'),
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+
+                    /// PASSWORD
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      child: TextFormField(
+                        controller: passwordController,
+                        textAlign: TextAlign.center,
+                        obscureText: true,
+                        validator: (v) {
+                          if (v == null || v.isEmpty) {
+                            return 'Enter password';
+                          }
+                          return null;
+                        },
+                        decoration: _decoration('Customer Password'),
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+
+                    /// IMAGE PICKER
+                    SizedBox(
+                      height: 220,
+                      child: ListView(
+                        scrollDirection: Axis.horizontal,
+                        padding: const EdgeInsets.symmetric(horizontal: 20),
+                        children: [
+                          imagePickerBox(
+                            'Tap to upload Customer Image',
+                            (file) {
+                              setState(() {
+                                selectedImageFile = file;
+                                selectedImagePath = file.path;
+                              });
+                            },
+                            selectedImageFile,
+                            loadedClient?.imageUrl,
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    /// UPDATE BUTTON
+                    Padding(
+                      padding: const EdgeInsets.all(30),
+                      child: ElevatedButton(
+                        onPressed: _updateCustomer,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color.fromARGB(
+                            255,
+                            180,
+                            180,
+                            180,
+                          ),
+                          padding: const EdgeInsets.symmetric(
+                            vertical: 14,
+                            horizontal: 20,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(30),
+                          ),
+                        ),
+                        child: const Text(
+                          'Update Customer',
+                          style: TextStyle(
+                            color: Color.fromARGB(255, 90, 90, 90),
+                            fontSize: 18,
+                            fontStyle: FontStyle.italic,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  void _loadCustomer() {
+    String email = emailController.text.trim();
+
+    try {
+      loadedClient = clientsList.firstWhere((c) => c.email == email);
+
+      setState(() {
+        nameController.text = loadedClient!.fullName;
+        passwordController.text = loadedClient!.password;
+        selectedImagePath = loadedClient!.imageUrl;
+        selectedImageFile = loadedClient!.imageUrl.isNotEmpty
+            ? File(loadedClient!.imageUrl)
+            : null;
+      });
+
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Customer loaded')));
+    } catch (e) {
+      loadedClient = null;
+      nameController.clear();
+      passwordController.clear();
+      selectedImageFile = null;
+      selectedImagePath = null;
+
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Customer not found')));
+    }
+  }
+
+  void _updateCustomer() {
+    if (!_formKey.currentState!.validate()) return;
+    if (loadedClient == null) return;
+
+    int index = clientsList.indexWhere((c) => c.email == loadedClient!.email);
+
+    setState(() {
+      clientsList[index] = Client(
+        email: loadedClient!.email,
+        fullName: nameController.text.trim(),
+        password: passwordController.text.trim(),
+        imageUrl: selectedImagePath ?? '',
+      );
+    });
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Customer updated successfully')),
+    );
+  }
+
+  InputDecoration _decoration(String hint) {
+    return InputDecoration(
+      hintText: hint,
+      filled: true,
+      fillColor: const Color.fromARGB(255, 162, 148, 148).withOpacity(0.1),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(30),
+        borderSide: BorderSide.none,
+      ),
+      contentPadding: const EdgeInsets.all(20),
+    );
+  }
+
+  Widget imagePickerBox(
+    String hint,
+    Function(File) onPicked,
+    File? imageFile,
+    String? oldImagePath,
+  ) {
+    return GestureDetector(
+      onTap: () async {
+        final XFile? pickedFile = await ImagePicker().pickImage(
+          source: ImageSource.gallery,
+        );
+        if (pickedFile != null) {
+          onPicked(File(pickedFile.path));
+        }
+      },
+      child: Container(
+        width: 180,
+        margin: const EdgeInsets.only(right: 15),
+        decoration: BoxDecoration(
+          color: Colors.grey[300],
+          borderRadius: BorderRadius.circular(15),
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(15),
+          child: imageFile != null
+              ? Image.file(imageFile, fit: BoxFit.cover)
+              : oldImagePath != null && oldImagePath.isNotEmpty
+              ? Image.file(File(oldImagePath), fit: BoxFit.cover)
+              : Center(child: Text(hint, textAlign: TextAlign.center)),
+        ),
       ),
     );
   }
@@ -1451,9 +1699,18 @@ class MnaagerHome extends StatelessWidget {
   }
 }
 
-class RemoveEmployee extends StatelessWidget {
+class RemoveEmployee extends StatefulWidget {
   const RemoveEmployee({super.key});
 
+  @override
+  State<RemoveEmployee> createState() => _RemoveEmployeeState();
+}
+
+class _RemoveEmployeeState extends State<RemoveEmployee> {
+  final TextEditingController emailController = TextEditingController();
+  final TextEditingController nameController = TextEditingController();
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
@@ -1502,6 +1759,7 @@ class RemoveEmployee extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 20),
                     child: TextField(
+                      controller: nameController,
                       textAlign: TextAlign.center,
                       decoration: InputDecoration(
                         hintText: 'Name of the Employee',
@@ -1524,6 +1782,7 @@ class RemoveEmployee extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 20),
                     child: TextField(
+                      controller: emailController,
                       textAlign: TextAlign.center,
                       decoration: InputDecoration(
                         hintText: 'Employee Email',
@@ -1542,13 +1801,11 @@ class RemoveEmployee extends StatelessWidget {
                       ),
                     ),
                   ),
-
                   const SizedBox(height: 20),
-
                   Padding(
                     padding: const EdgeInsets.all(30),
                     child: ElevatedButton(
-                      onPressed: () {},
+                      onPressed: _removeEmployee,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color.fromARGB(
                           255,
@@ -1583,11 +1840,46 @@ class RemoveEmployee extends StatelessWidget {
       ),
     );
   }
+
+  void _removeEmployee() {
+    String email = emailController.text.trim();
+
+    // البحث عن الموظف
+    int index = employeesList.indexWhere((e) => e.email == email);
+
+    if (index != -1) {
+      setState(() {
+        employeesList.removeAt(index);
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Employee removed successfully')),
+      );
+      emailController.clear();
+      nameController.clear();
+    } else {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Employee not found')));
+    }
+  }
 }
 
-class RemoveCustomer extends StatelessWidget {
+class RemoveCustomer extends StatefulWidget {
   const RemoveCustomer({super.key});
 
+  @override
+  State<RemoveCustomer> createState() => _RemoveCustomerState();
+}
+
+class _RemoveCustomerState extends State<RemoveCustomer> {
+  final _formKey = GlobalKey<FormState>();
+
+  final TextEditingController emailController = TextEditingController();
+  final TextEditingController nameController = TextEditingController();
+
+  Client? loadedClient;
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
@@ -1630,91 +1922,152 @@ class RemoveCustomer extends StatelessWidget {
           Positioned.fill(
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: TextField(
-                      textAlign: TextAlign.center,
-                      decoration: InputDecoration(
-                        hintText: 'Name of the Customer',
-                        filled: true,
-                        fillColor: const Color.fromARGB(
-                          255,
-                          162,
-                          148,
-                          148,
-                        ).withOpacity(0.1),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(30),
-                          borderSide: BorderSide.none,
-                        ),
-                        contentPadding: const EdgeInsets.all(20),
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    /// EMAIL
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      child: TextFormField(
+                        controller: emailController,
+                        textAlign: TextAlign.center,
+                        validator: (v) {
+                          if (v == null || v.isEmpty) {
+                            return 'Enter customer email';
+                          }
+                          if (!v.contains('@')) {
+                            return 'Invalid email';
+                          }
+                          return null;
+                        },
+                        decoration: _decoration('Customer Email'),
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 20),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: TextField(
-                      textAlign: TextAlign.center,
-                      decoration: InputDecoration(
-                        hintText: 'Customer Email',
-                        filled: true,
-                        fillColor: const Color.fromARGB(
-                          255,
-                          162,
-                          148,
-                          148,
-                        ).withOpacity(0.1),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(30),
-                          borderSide: BorderSide.none,
-                        ),
-                        contentPadding: const EdgeInsets.all(20),
-                      ),
-                    ),
-                  ),
 
-                  const SizedBox(height: 20),
+                    const SizedBox(height: 10),
 
-                  Padding(
-                    padding: const EdgeInsets.all(30),
-                    child: ElevatedButton(
-                      onPressed: () {},
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color.fromARGB(
-                          255,
-                          180,
-                          180,
-                          180,
-                        ),
-                        padding: const EdgeInsets.symmetric(
-                          vertical: 14,
-                          horizontal: 20,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(30),
-                        ),
+                    /// LOAD BUTTON
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 80),
+                      child: ElevatedButton(
+                        onPressed: _loadCustomer,
+                        child: const Text('Load'),
                       ),
-                      child: const Text(
-                        'Remove Customer',
-                        style: TextStyle(
-                          color: Color.fromARGB(255, 90, 90, 90),
-                          fontSize: 18,
-                          fontStyle: FontStyle.italic,
-                          fontWeight: FontWeight.bold,
+                    ),
+
+                    const SizedBox(height: 20),
+
+                    /// NAME (READ ONLY)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      child: TextField(
+                        controller: nameController,
+                        readOnly: true,
+                        textAlign: TextAlign.center,
+                        decoration: _decoration('Customer Name'),
+                      ),
+                    ),
+
+                    const SizedBox(height: 40),
+
+                    /// REMOVE BUTTON
+                    Padding(
+                      padding: const EdgeInsets.all(30),
+                      child: ElevatedButton(
+                        onPressed: loadedClient == null
+                            ? null
+                            : _removeCustomer,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color.fromARGB(
+                            255,
+                            180,
+                            180,
+                            180,
+                          ),
+                          padding: const EdgeInsets.symmetric(
+                            vertical: 14,
+                            horizontal: 20,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(30),
+                          ),
+                        ),
+                        child: const Text(
+                          'Remove Customer',
+                          style: TextStyle(
+                            color: Color.fromARGB(255, 90, 90, 90),
+                            fontSize: 18,
+                            fontStyle: FontStyle.italic,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
         ],
       ),
+    );
+  }
+
+  // ================= LOGIC =================
+
+  void _loadCustomer() {
+    if (!_formKey.currentState!.validate()) return;
+
+    String email = emailController.text.trim();
+
+    try {
+      loadedClient = clientsList.firstWhere((c) => c.email == email);
+
+      setState(() {
+        nameController.text = loadedClient!.fullName;
+      });
+
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Customer loaded')));
+    } catch (e) {
+      loadedClient = null;
+      nameController.clear();
+
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Customer not found')));
+    }
+  }
+
+  void _removeCustomer() {
+    if (loadedClient == null) return;
+
+    setState(() {
+      clientsList.removeWhere((c) => c.email == loadedClient!.email);
+    });
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Customer removed successfully')),
+    );
+
+    emailController.clear();
+    nameController.clear();
+    loadedClient = null;
+  }
+
+  InputDecoration _decoration(String hint) {
+    return InputDecoration(
+      hintText: hint,
+      filled: true,
+      fillColor: const Color.fromARGB(255, 162, 148, 148).withOpacity(0.1),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(30),
+        borderSide: BorderSide.none,
+      ),
+      contentPadding: const EdgeInsets.all(20),
     );
   }
 }
@@ -2237,7 +2590,7 @@ class ManageCustomer extends StatelessWidget {
                       Navigator.pushReplacement(
                         context,
                         MaterialPageRoute(
-                          builder: (context) => RemoveEmployee(),
+                          builder: (context) => RemoveCustomer(),
                         ),
                       );
                     },
@@ -2368,17 +2721,24 @@ class ManageCustomer extends StatelessWidget {
   }
 }
 
-class ViewCustomers extends StatelessWidget {
+class ViewCustomers extends StatefulWidget {
   const ViewCustomers({super.key});
 
-  final List<Map<String, String>> cars = const [
-    {'image': 'assets/images/user.png', 'name': 'Rand '},
-    {'image': 'assets/images/user.png', 'name': 'Leqaa'},
-    {'image': 'assets/images/user.png', 'name': 'Layal'},
-  ];
+  @override
+  State<ViewCustomers> createState() => _ViewCustomersState();
+}
+
+class _ViewCustomersState extends State<ViewCustomers> {
+  String searchText = '';
 
   @override
   Widget build(BuildContext context) {
+    // فلترة حسب البحث
+    final filteredCustomers = clientsList.where((c) {
+      return c.fullName.toLowerCase().contains(searchText.toLowerCase()) ||
+          c.email.toLowerCase().contains(searchText.toLowerCase());
+    }).toList();
+
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
@@ -2417,11 +2777,18 @@ class ViewCustomers extends StatelessWidget {
               fit: BoxFit.cover,
             ),
           ),
+
+          /// SEARCH BAR
           Positioned(
             top: 20,
             left: 20,
             right: 20,
             child: TextField(
+              onChanged: (value) {
+                setState(() {
+                  searchText = value;
+                });
+              },
               decoration: InputDecoration(
                 hintText: 'Search...',
                 filled: true,
@@ -2434,58 +2801,103 @@ class ViewCustomers extends StatelessWidget {
               ),
             ),
           ),
+
+          /// LIST OF CUSTOMERS
           Positioned(
-            top: 90, // start below search bar
+            top: 90,
             left: 0,
             right: 0,
             bottom: 0,
-            child: ListView.builder(
-              itemCount: cars.length,
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              itemBuilder: (context, index) {
-                final car = cars[index];
-                return Padding(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: 8.0,
-                    horizontal: 16.0,
-                  ),
-                  child: Row(
-                    children: [
-                      Image.asset(
-                        car['image']!,
-                        width: 80,
-                        height: 60,
-                        fit: BoxFit.cover,
-                      ),
-                      const SizedBox(width: 16),
-                      Text(
-                        car['name']!,
-                        style: const TextStyle(
-                          color: Color.fromARGB(255, 229, 227, 227),
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
+            child: filteredCustomers.isEmpty
+                ? const Center(
+                    child: Text(
+                      'No customers found',
+                      style: TextStyle(color: Colors.white, fontSize: 18),
+                    ),
+                  )
+                : ListView.builder(
+                    itemCount: filteredCustomers.length,
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    itemBuilder: (context, index) {
+                      final customer = filteredCustomers[index];
+
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(
+                          vertical: 8.0,
+                          horizontal: 16.0,
                         ),
-                      ),
-                    ],
+                        child: Row(
+                          children: [
+                            /// الصورة
+                            customerImage(customer.imageUrl),
+
+                            const SizedBox(width: 16),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  customer.fullName,
+                                  style: const TextStyle(
+                                    color: Color.fromARGB(255, 229, 227, 227),
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                Text(
+                                  customer.email,
+                                  style: const TextStyle(
+                                    color: Color.fromARGB(200, 200, 200, 200),
+                                    fontSize: 14,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      );
+                    },
                   ),
-                );
-              },
-            ),
           ),
         ],
       ),
     );
   }
+
+  /// HELPER TO SHOW IMAGE
+  Widget customerImage(String? imagePath) {
+    if (imagePath == null || imagePath.isEmpty) {
+      // صورة افتراضية
+      return Image.asset(
+        'assets/images/user.png',
+        width: 80,
+        height: 60,
+        fit: BoxFit.cover,
+      );
+    } else if (File(imagePath).existsSync()) {
+      // صورة من الجهاز
+      return Image.file(
+        File(imagePath),
+        width: 80,
+        height: 60,
+        fit: BoxFit.cover,
+      );
+    } else {
+      // صورة من الـ assets (لو الرابط asset)
+      return Image.asset(imagePath, width: 80, height: 60, fit: BoxFit.cover);
+    }
+  }
 }
 
-class ViewEmployee extends StatelessWidget {
+class ViewEmployee extends StatefulWidget {
   const ViewEmployee({super.key});
 
-  final List<Map<String, String>> cars = const [
-    {'image': 'assets/images/user.png', 'name': 'Rand'},
-    {'image': 'assets/images/user.png', 'name': 'Leqaa'},
-    {'image': 'assets/images/user.png', 'name': 'Layal'},
-  ];
+  @override
+  State<ViewEmployee> createState() => _ViewEmployeeState();
+}
+
+class _ViewEmployeeState extends State<ViewEmployee> {
+  List<mployee> displayedEmployees = [...employeesList];
+  final TextEditingController searchController = TextEditingController();
 
   @override
   Widget build(BuildContext context) {
@@ -2493,31 +2905,10 @@ class ViewEmployee extends StatelessWidget {
       appBar: AppBar(
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
-          color: const Color.fromARGB(210, 136, 132, 132),
-          onPressed: () {
-            Navigator.pushReplacement(
-              context,
-              MaterialPageRoute(builder: (context) => const ManagerSign()),
-            );
-          },
+          onPressed: () => Navigator.pop(context),
         ),
         backgroundColor: Colors.black,
-        title: Row(
-          children: [
-            Image.asset('assets/images/brand.png', height: 40),
-            const SizedBox(width: 10),
-            const Text(
-              'WheelHouse',
-              style: TextStyle(
-                fontFamily: 'Times New Roman',
-                fontSize: 24,
-                color: Color.fromARGB(211, 173, 168, 168),
-                fontWeight: FontWeight.bold,
-                fontStyle: FontStyle.italic,
-              ),
-            ),
-          ],
-        ),
+        title: const Text('WheelHouse'),
       ),
       body: Stack(
         children: [
@@ -2532,10 +2923,22 @@ class ViewEmployee extends StatelessWidget {
             left: 20,
             right: 20,
             child: TextField(
+              controller: searchController,
+              onChanged: (value) {
+                setState(() {
+                  displayedEmployees = employeesList
+                      .where(
+                        (e) => e.fullName.toLowerCase().contains(
+                          value.toLowerCase(),
+                        ),
+                      )
+                      .toList();
+                });
+              },
               decoration: InputDecoration(
                 hintText: 'Search...',
                 filled: true,
-                fillColor: const Color.fromARGB(255, 160, 154, 154),
+                fillColor: Colors.grey.withOpacity(0.5),
                 prefixIcon: const Icon(Icons.search),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(30),
@@ -2550,10 +2953,10 @@ class ViewEmployee extends StatelessWidget {
             right: 0,
             bottom: 0,
             child: ListView.builder(
-              itemCount: cars.length,
+              itemCount: displayedEmployees.length,
               padding: const EdgeInsets.symmetric(vertical: 8),
               itemBuilder: (context, index) {
-                final car = cars[index];
+                final employee = displayedEmployees[index];
                 return Padding(
                   padding: const EdgeInsets.symmetric(
                     vertical: 8.0,
@@ -2561,19 +2964,40 @@ class ViewEmployee extends StatelessWidget {
                   ),
                   child: Row(
                     children: [
-                      Image.asset(
-                        car['image']!,
+                      Container(
                         width: 80,
                         height: 60,
-                        fit: BoxFit.cover,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(8),
+                          color: Colors.grey.withOpacity(0.2),
+                        ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(8),
+                          child: employee.imageUrl.isNotEmpty
+                              ? File(employee.imageUrl).existsSync()
+                                    ? Image.file(
+                                        File(employee.imageUrl),
+                                        fit: BoxFit.cover,
+                                      )
+                                    : Image.asset(
+                                        employee.imageUrl,
+                                        fit: BoxFit.cover,
+                                      )
+                              : Image.asset(
+                                  'assets/images/user.png',
+                                  fit: BoxFit.cover,
+                                ),
+                        ),
                       ),
                       const SizedBox(width: 16),
-                      Text(
-                        car['name']!,
-                        style: const TextStyle(
-                          color: Color.fromARGB(255, 229, 227, 227),
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
+                      Expanded(
+                        child: Text(
+                          employee.fullName,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ),
                     ],

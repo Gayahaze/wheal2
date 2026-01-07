@@ -6,6 +6,8 @@ import 'package:project_app/Manager.dart';
 class Customer extends StatelessWidget {
   const Customer({super.key});
 
+  get id => null;
+
   @override
   Widget build(BuildContext context) {
     return Column(

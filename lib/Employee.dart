@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'dart:ui';
 import 'package:project_app/Manager.dart';
 import 'package:project_app/Cars.dart';
@@ -889,227 +892,233 @@ class Manage extends StatelessWidget {
   }
 }
 
-class AddCar extends StatelessWidget {
-  final String page;
+// MODEL للسيارات
+class ar {
+  static int _autoId = 0;
 
+  final int id;
+  String name;
+  String color;
+  String brand;
+  int numberofcar;
+  bool rented;
+
+  String mainImage;
+  String sideImage;
+  String interiorImage;
+  String backImage;
+
+  ar({
+    required this.name,
+    required this.color,
+    required this.brand,
+    required this.numberofcar,
+    this.rented = false,
+    this.mainImage = '',
+    this.sideImage = '',
+    this.interiorImage = '',
+    this.backImage = '',
+  }) : id = ++_autoId;
+}
+
+// LIST لتخزين السيارات
+List<ar> carsList = [];
+
+class AddCar extends StatefulWidget {
+  final String page;
   const AddCar({super.key, required this.page});
+
+  @override
+  State<AddCar> createState() => _AddCarState();
+}
+
+class _AddCarState extends State<AddCar> {
+  final _formKey = GlobalKey<FormState>();
+
+  final TextEditingController nameController = TextEditingController();
+  final TextEditingController colorController = TextEditingController();
+  final TextEditingController numberController = TextEditingController();
+
+  String? selectedBrand;
+
+  // متغيرات لتخزين الصور
+  File? mainImageFile;
+  File? sideImageFile;
+  File? interiorImageFile;
+  File? backImageFile;
+
   final List<Map<String, String>> cars = const [
     {'image': 'assets/images/toyota.png', 'name': 'Toyota'},
     {'image': 'assets/images/honda.png', 'name': 'Honda'},
     {'image': 'assets/images/kia.png', 'name': 'Kia'},
     {'image': 'assets/images/ford.png', 'name': 'Ford'},
-    {'image': 'assets/images/rangrover.png', 'name': 'Range Rover'},
-    {'image': 'assets/images/jeep.png', 'name': 'Jeep'},
-    {'image': 'assets/images/skoda.png', 'name': 'Skoda'},
-    {'image': 'assets/images/Acura.png', 'name': 'Acura'},
-    {'image': 'assets/images/nissan.png', 'name': 'Nissan'},
-    {'image': 'assets/images/volkswagen.png', 'name': 'Volkswagen'},
-    {'image': 'assets/images/subaru.png', 'name': 'Subaru'},
-    {'image': 'assets/images/lexus.png', 'name': 'Lexus'},
     {'image': 'assets/images/bmw.png', 'name': 'BMW'},
     {'image': 'assets/images/tesla.png', 'name': 'Tesla'},
-    {'image': 'assets/images/audi.png', 'name': 'Audi'},
-    {'image': 'assets/images/chevrolet.png', 'name': 'Chevrolet'},
-    {'image': 'assets/images/mustang.png', 'name': 'Mustang'},
-    {'image': 'assets/images/Jaguar.png', 'name': 'Jaguar'},
-    {'image': 'assets/images/dodge.png', 'name': 'Dodge'},
-    {'image': 'assets/images/RollsRoyce.png', 'name': 'Rolls Royce'},
-    {'image': 'assets/images/maserati.png', 'name': 'Maserati'},
-    {'image': 'assets/images/ferrari.png', 'name': 'Ferrari'},
-    {'image': 'assets/images/lamp.png', 'name': 'Lamborghini'},
-    {'image': 'assets/images/porsche.png', 'name': 'Porsche'},
-    {'image': 'assets/images/mclaren.png', 'name': 'McLaren'},
-    {'image': 'assets/images/astonmartin.png', 'name': 'Aston Martin'},
-    {'image': 'assets/images/buggati.png', 'name': 'Bugatti'},
-    {'image': 'assets/images/mercedes.png', 'name': 'Mercedes'},
-    {'image': 'assets/images/bentley.png', 'name': 'Bentley'},
   ];
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        backgroundColor: Colors.black,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
-          color: const Color.fromARGB(210, 136, 132, 132),
-          onPressed: () {
-            if (page == 'Employee') {
-              Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(builder: (context) => const Employeesignin()),
-              );
-            } else {
-              Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(builder: (context) => const ManagerSign()),
-              );
-            }
-          },
+          onPressed: () => Navigator.pop(context),
         ),
-        backgroundColor: Colors.black,
-        title: Row(
-          children: [
-            Image.asset('assets/images/brand.png', height: 40),
-            const SizedBox(width: 10),
-            const Text(
-              'WheelHouse',
-              style: TextStyle(
-                fontFamily: 'Times New Roman',
-                fontSize: 24,
-                color: Color.fromARGB(211, 173, 168, 168),
-                fontWeight: FontWeight.bold,
-                fontStyle: FontStyle.italic,
-              ),
-            ),
-          ],
+        title: const Text(
+          'WheelHouse',
+          style: TextStyle(fontStyle: FontStyle.italic),
         ),
       ),
       body: Stack(
         children: [
           Positioned.fill(
             child: Image.asset(
-              page == 'Manager'
+              widget.page == 'Manager'
                   ? 'assets/images/managerback.png'
                   : 'assets/images/empoyeeback.png',
               fit: BoxFit.cover,
             ),
           ),
-          Positioned.fill(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(20),
+          SingleChildScrollView(
+            padding: const EdgeInsets.all(20),
+            child: Form(
+              key: _formKey,
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: TextField(
-                      textAlign: TextAlign.center,
-                      decoration: InputDecoration(
-                        hintText: 'Name of the Car',
-                        filled: true,
-                        fillColor: const Color.fromARGB(
-                          255,
-                          247,
-                          245,
-                          245,
-                        ).withOpacity(0.1),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(30),
-                          borderSide: BorderSide.none,
-                        ),
-                        contentPadding: const EdgeInsets.all(20),
-                      ),
+                  // NAME
+                  TextFormField(
+                    controller: nameController,
+                    textAlign: TextAlign.center,
+                    validator: (value) => value == null || value.isEmpty
+                        ? 'Enter car name'
+                        : null,
+                    decoration: inputDecoration('Name of the Car'),
+                  ),
+
+                  const SizedBox(height: 15),
+
+                  // COLOR
+                  TextFormField(
+                    controller: colorController,
+                    textAlign: TextAlign.center,
+                    validator: (value) =>
+                        value == null || value.isEmpty ? 'Enter color' : null,
+                    decoration: inputDecoration('Color'),
+                  ),
+
+                  const SizedBox(height: 15),
+
+                  // NUMBER
+                  TextFormField(
+                    controller: numberController,
+                    keyboardType: TextInputType.number,
+                    textAlign: TextAlign.center,
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return 'Enter number of cars';
+                      }
+                      if (int.tryParse(value) == null) {
+                        return 'Enter valid number';
+                      }
+                      return null;
+                    },
+                    decoration: inputDecoration('Number of Cars'),
+                  ),
+
+                  const SizedBox(height: 20),
+
+                  // BRAND
+                  DropdownButtonFormField<String>(
+                    value: selectedBrand,
+                    dropdownColor: Colors.black,
+                    validator: (value) => value == null ? 'Select brand' : null,
+                    hint: const Text(
+                      'Select Brand',
+                      style: TextStyle(color: Colors.grey),
                     ),
-                  ),
-                  const SizedBox(height: 20),
-
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: TextField(
-                      textAlign: TextAlign.center,
-                      decoration: InputDecoration(
-                        hintText: 'Colors',
-                        filled: true,
-                        fillColor: const Color.fromARGB(
-                          255,
-                          247,
-                          245,
-                          245,
-                        ).withOpacity(0.1),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(30),
-                          borderSide: BorderSide.none,
+                    items: cars.map((car) {
+                      return DropdownMenuItem<String>(
+                        value: car['name'],
+                        child: Row(
+                          children: [
+                            Image.asset(car['image']!, width: 30),
+                            const SizedBox(width: 10),
+                            Text(car['name']!),
+                          ],
                         ),
-                        contentPadding: const EdgeInsets.all(20),
-                      ),
-                    ),
+                      );
+                    }).toList(),
+                    onChanged: (value) {
+                      setState(() {
+                        selectedBrand = value;
+                      });
+                    },
                   ),
 
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 30),
 
-                  Column(
-                    children: [
-                      Text(
-                        'Select car Brand',
-                        style: const TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(height: 20),
-                      DropdownButton<String>(
-                        dropdownColor: Colors.black,
-                        hint: const Text(
-                          'Select a car',
-                          style: TextStyle(
-                            color: Colors.grey, // هنا لون النص الرمادي
-                          ),
-                        ),
-
-                        items: cars.map((car) {
-                          return DropdownMenuItem<String>(
-                            value: car['name'],
-                            child: Row(
-                              children: [
-                                Image.asset(
-                                  car['image']!,
-                                  width: 40,
-                                  height: 40,
-                                ),
-                                const SizedBox(width: 10),
-                                Text(car['name']!),
-                              ],
-                            ),
-                          );
-                        }).toList(),
-                        onChanged: (value) {},
-                      ),
-                    ],
-                  ),
-
-                  const SizedBox(height: 20),
-
+                  // IMAGES PICKER
                   SizedBox(
-                    height: 220,
+                    height: 200,
                     child: ListView(
                       scrollDirection: Axis.horizontal,
-                      padding: const EdgeInsets.symmetric(horizontal: 20),
                       children: [
-                        uploadBox('Tap to upload Car Image'),
-                        uploadBox('Tap to upload Car Side View Image'),
-                        uploadBox('Tap to upload Car Interior View Image'),
-                        uploadBox('Tap to upload Car Back View Image'),
+                        imagePickerBox('Main Image', (file) {
+                          setState(() => mainImageFile = file);
+                        }, mainImageFile),
+                        imagePickerBox('Side Image', (file) {
+                          setState(() => sideImageFile = file);
+                        }, sideImageFile),
+                        imagePickerBox('Interior Image', (file) {
+                          setState(() => interiorImageFile = file);
+                        }, interiorImageFile),
+                        imagePickerBox('Back Image', (file) {
+                          setState(() => backImageFile = file);
+                        }, backImageFile),
                       ],
                     ),
                   ),
-                  Padding(
-                    padding: const EdgeInsets.all(30),
-                    child: ElevatedButton(
-                      onPressed: () {},
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color.fromARGB(
-                          255,
-                          180,
-                          180,
-                          180,
-                        ),
-                        padding: const EdgeInsets.symmetric(
-                          vertical: 14,
-                          horizontal: 20,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(30),
-                        ),
-                      ),
-                      child: const Text(
-                        'Add Car',
-                        style: TextStyle(
-                          color: Color.fromARGB(255, 90, 90, 90),
-                          fontSize: 18,
-                          fontStyle: FontStyle.italic,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
+
+                  const SizedBox(height: 30),
+
+                  // ADD BUTTON
+                  ElevatedButton(
+                    onPressed: () {
+                      if (_formKey.currentState!.validate()) {
+                        ar newCar = ar(
+                          name: nameController.text,
+                          color: colorController.text,
+                          brand: selectedBrand!,
+                          numberofcar: int.parse(numberController.text),
+                          mainImage: mainImageFile?.path ?? '',
+                          sideImage: sideImageFile?.path ?? '',
+                          interiorImage: interiorImageFile?.path ?? '',
+                          backImage: backImageFile?.path ?? '',
+                        );
+
+                        carsList.add(newCar);
+
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Car Added Successfully'),
+                          ),
+                        );
+
+                        // تنظيف الفورم
+                        nameController.clear();
+                        colorController.clear();
+                        numberController.clear();
+                        setState(() {
+                          selectedBrand = null;
+                          mainImageFile = null;
+                          sideImageFile = null;
+                          interiorImageFile = null;
+                          backImageFile = null;
+                        });
+                      }
+                    },
+                    child: const Text('Add Car'),
                   ),
                 ],
               ),
@@ -1121,102 +1130,171 @@ class AddCar extends StatelessWidget {
   }
 }
 
+// WIDGET لاختيار الصور
+Widget imagePickerBox(
+  String type,
+  Function(File) onImageSelected,
+  File? imageFile,
+) {
+  return GestureDetector(
+    onTap: () async {
+      final picker = ImagePicker();
+      final pickedFile = await picker.pickImage(source: ImageSource.gallery);
+      if (pickedFile != null) {
+        onImageSelected(File(pickedFile.path));
+      }
+    },
+    child: Container(
+      width: 150,
+      margin: const EdgeInsets.only(right: 10),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(20),
+        color: Colors.white.withOpacity(0.1),
+        border: Border.all(color: Colors.grey),
+      ),
+      child: imageFile != null
+          ? Image.file(imageFile, fit: BoxFit.cover)
+          : Center(child: Text(type)),
+    ),
+  );
+}
+
+// DECORATION للفورم
+InputDecoration inputDecoration(String hint) {
+  return InputDecoration(
+    hintText: hint,
+    filled: true,
+    fillColor: Colors.white.withOpacity(0.1),
+    border: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(30),
+      borderSide: BorderSide.none,
+    ),
+    contentPadding: const EdgeInsets.all(18),
+  );
+}
+
 Widget uploadBox(String text) {
   return Padding(
-    padding: const EdgeInsets.only(right: 20),
-    child: GestureDetector(
-      onTap: () {},
-      child: Container(
-        width: 220,
-        height: 200,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20),
-          color: const Color.fromARGB(255, 203, 194, 194),
-        ),
-        child: Center(
-          child: Text(
-            text,
-            textAlign: TextAlign.center,
-            style: TextStyle(color: Colors.grey[700]),
-          ),
+    padding: const EdgeInsets.only(right: 15),
+    child: Container(
+      width: 180,
+      decoration: BoxDecoration(
+        color: Colors.grey[300],
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Center(
+        child: Text(
+          text,
+          textAlign: TextAlign.center,
+          style: const TextStyle(color: Colors.black54),
         ),
       ),
     ),
   );
 }
 
-class UpdateCar extends StatelessWidget {
+class UpdateCar extends StatefulWidget {
   final String page;
-
   const UpdateCar({super.key, required this.page});
+
+  @override
+  State<UpdateCar> createState() => _UpdateCarState();
+}
+
+class _UpdateCarState extends State<UpdateCar> {
+  final _formKey = GlobalKey<FormState>();
+
+  final TextEditingController searchController = TextEditingController();
+  final TextEditingController nameController = TextEditingController();
+  final TextEditingController colorController = TextEditingController();
+  final TextEditingController numberController = TextEditingController();
+
+  String? selectedBrand;
+  ar? selectedCar;
+
+  // متغيرات الصور
+  File? mainImageFile;
+  File? sideImageFile;
+  File? interiorImageFile;
+  File? backImageFile;
+
   final List<Map<String, String>> cars = const [
     {'image': 'assets/images/toyota.png', 'name': 'Toyota'},
     {'image': 'assets/images/honda.png', 'name': 'Honda'},
     {'image': 'assets/images/kia.png', 'name': 'Kia'},
     {'image': 'assets/images/ford.png', 'name': 'Ford'},
-    {'image': 'assets/images/rangrover.png', 'name': 'Range Rover'},
-    {'image': 'assets/images/jeep.png', 'name': 'Jeep'},
-    {'image': 'assets/images/skoda.png', 'name': 'Skoda'},
-    {'image': 'assets/images/Acura.png', 'name': 'Acura'},
-    {'image': 'assets/images/nissan.png', 'name': 'Nissan'},
-    {'image': 'assets/images/volkswagen.png', 'name': 'Volkswagen'},
-    {'image': 'assets/images/subaru.png', 'name': 'Subaru'},
-    {'image': 'assets/images/lexus.png', 'name': 'Lexus'},
     {'image': 'assets/images/bmw.png', 'name': 'BMW'},
     {'image': 'assets/images/tesla.png', 'name': 'Tesla'},
-    {'image': 'assets/images/audi.png', 'name': 'Audi'},
-    {'image': 'assets/images/chevrolet.png', 'name': 'Chevrolet'},
-    {'image': 'assets/images/mustang.png', 'name': 'Mustang'},
-    {'image': 'assets/images/Jaguar.png', 'name': 'Jaguar'},
-    {'image': 'assets/images/dodge.png', 'name': 'Dodge'},
-    {'image': 'assets/images/RollsRoyce.png', 'name': 'Rolls Royce'},
-    {'image': 'assets/images/maserati.png', 'name': 'Maserati'},
-    {'image': 'assets/images/ferrari.png', 'name': 'Ferrari'},
-    {'image': 'assets/images/lamp.png', 'name': 'Lamborghini'},
-    {'image': 'assets/images/porsche.png', 'name': 'Porsche'},
-    {'image': 'assets/images/mclaren.png', 'name': 'McLaren'},
-    {'image': 'assets/images/astonmartin.png', 'name': 'Aston Martin'},
-    {'image': 'assets/images/buggati.png', 'name': 'Bugatti'},
-    {'image': 'assets/images/mercedes.png', 'name': 'Mercedes'},
-    {'image': 'assets/images/bentley.png', 'name': 'Bentley'},
   ];
+  void loadCar() {
+    try {
+      // جيب كل السيارات بنفس الاسم
+      List<ar> matchedCars = carsList
+          .where(
+            (c) => c.name.toLowerCase() == searchController.text.toLowerCase(),
+          )
+          .toList();
+
+      if (matchedCars.isEmpty) {
+        throw Exception();
+      }
+
+      // اختار السيارة اللي عندها أكبر ID
+      ar car = matchedCars.reduce((a, b) => a.id > b.id ? a : b);
+
+      setState(() {
+        selectedCar = car;
+        nameController.text = car.name;
+        colorController.text = car.color;
+        numberController.text = car.numberofcar.toString();
+        selectedBrand = car.brand;
+
+        mainImageFile = car.mainImage.isNotEmpty ? File(car.mainImage) : null;
+        sideImageFile = car.sideImage.isNotEmpty ? File(car.sideImage) : null;
+        interiorImageFile = car.interiorImage.isNotEmpty
+            ? File(car.interiorImage)
+            : null;
+        backImageFile = car.backImage.isNotEmpty ? File(car.backImage) : null;
+      });
+    } catch (e) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Car not found')));
+    }
+  }
+
+  void updateCar() {
+    if (_formKey.currentState!.validate() && selectedCar != null) {
+      setState(() {
+        selectedCar!.name = nameController.text;
+        selectedCar!.color = colorController.text;
+        selectedCar!.brand = selectedBrand!;
+        selectedCar!.numberofcar = int.parse(numberController.text);
+
+        // تحديث الصور
+        if (mainImageFile != null) selectedCar!.mainImage = mainImageFile!.path;
+        if (sideImageFile != null) selectedCar!.sideImage = sideImageFile!.path;
+        if (interiorImageFile != null)
+          selectedCar!.interiorImage = interiorImageFile!.path;
+        if (backImageFile != null) selectedCar!.backImage = backImageFile!.path;
+      });
+
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Car Updated Successfully')));
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        backgroundColor: Colors.black,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
-          color: const Color.fromARGB(210, 136, 132, 132),
-          onPressed: () {
-            if (page == 'Employee') {
-              Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(builder: (context) => const Employeesignin()),
-              );
-            } else {
-              Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(builder: (context) => const ManagerSign()),
-              );
-            }
-          },
+          onPressed: () => Navigator.pop(context),
         ),
-        backgroundColor: Colors.black,
-        title: Row(
-          children: [
-            Image.asset('assets/images/brand.png', height: 40),
-            const SizedBox(width: 10),
-            const Text(
-              'WheelHouse',
-              style: TextStyle(
-                fontFamily: 'Times New Roman',
-                fontSize: 24,
-                color: Color.fromARGB(211, 173, 168, 168),
-                fontWeight: FontWeight.bold,
-                fontStyle: FontStyle.italic,
-              ),
-            ),
-          ],
-        ),
+        title: const Text('WheelHouse'),
       ),
       body: Stack(
         children: [
@@ -1226,146 +1304,116 @@ class UpdateCar extends StatelessWidget {
               fit: BoxFit.cover,
             ),
           ),
-          Positioned.fill(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: TextField(
-                      textAlign: TextAlign.center,
-                      decoration: InputDecoration(
-                        hintText: 'Name of the Car',
-                        filled: true,
-                        fillColor: const Color.fromARGB(
-                          255,
-                          162,
-                          148,
-                          148,
-                        ).withOpacity(0.1),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(30),
-                          borderSide: BorderSide.none,
-                        ),
-                        contentPadding: const EdgeInsets.all(20),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 20),
+          SingleChildScrollView(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              children: [
+                // 🔍 SEARCH
+                TextField(
+                  controller: searchController,
+                  textAlign: TextAlign.center,
+                  onSubmitted: (_) => loadCar(),
+                  decoration: inputDecoration('Enter Car Name'),
+                ),
 
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: TextField(
-                      textAlign: TextAlign.center,
-                      decoration: InputDecoration(
-                        hintText: 'Colors',
-                        filled: true,
-                        fillColor: const Color.fromARGB(
-                          255,
-                          174,
-                          165,
-                          165,
-                        ).withOpacity(0.1),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(30),
-                          borderSide: BorderSide.none,
-                        ),
-                        contentPadding: const EdgeInsets.all(20),
-                      ),
-                    ),
-                  ),
+                const SizedBox(height: 10),
 
-                  const SizedBox(height: 20),
+                ElevatedButton(
+                  onPressed: loadCar,
+                  child: const Text('Load Car'),
+                ),
 
-                  Column(
-                    children: [
-                      Text(
-                        'Select car Brand',
-                        style: const TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
+                const SizedBox(height: 30),
+
+                if (selectedCar != null)
+                  Form(
+                    key: _formKey,
+                    child: Column(
+                      children: [
+                        TextFormField(
+                          controller: nameController,
+                          textAlign: TextAlign.center,
+                          validator: (v) =>
+                              v == null || v.isEmpty ? 'Enter name' : null,
+                          decoration: inputDecoration('Car Name'),
                         ),
-                      ),
-                      const SizedBox(height: 20),
-                      DropdownButton<String>(
-                        dropdownColor: Colors.black,
-                        hint: const Text(
-                          'Select a car',
-                          style: TextStyle(
-                            color: Color.fromARGB(0, 225, 210, 210),
+
+                        const SizedBox(height: 15),
+
+                        TextFormField(
+                          controller: colorController,
+                          textAlign: TextAlign.center,
+                          validator: (v) =>
+                              v == null || v.isEmpty ? 'Enter color' : null,
+                          decoration: inputDecoration('Color'),
+                        ),
+
+                        const SizedBox(height: 15),
+
+                        TextFormField(
+                          controller: numberController,
+                          keyboardType: TextInputType.number,
+                          textAlign: TextAlign.center,
+                          validator: (v) {
+                            if (v == null || v.isEmpty) return 'Enter number';
+                            if (int.tryParse(v) == null)
+                              return 'Invalid number';
+                            return null;
+                          },
+                          decoration: inputDecoration('Number of Cars'),
+                        ),
+
+                        const SizedBox(height: 15),
+
+                        DropdownButtonFormField<String>(
+                          value: selectedBrand,
+                          validator: (v) => v == null ? 'Select brand' : null,
+                          hint: const Text('Select Brand'),
+                          items: cars.map((car) {
+                            return DropdownMenuItem(
+                              value: car['name'],
+                              child: Text(car['name']!),
+                            );
+                          }).toList(),
+                          onChanged: (v) {
+                            setState(() => selectedBrand = v);
+                          },
+                        ),
+
+                        const SizedBox(height: 25),
+
+                        // IMAGES PICKER
+                        SizedBox(
+                          height: 180,
+                          child: ListView(
+                            scrollDirection: Axis.horizontal,
+                            children: [
+                              imagePickerBox('Main Image', (file) {
+                                setState(() => mainImageFile = file);
+                              }, mainImageFile),
+                              imagePickerBox('Side Image', (file) {
+                                setState(() => sideImageFile = file);
+                              }, sideImageFile),
+                              imagePickerBox('Interior Image', (file) {
+                                setState(() => interiorImageFile = file);
+                              }, interiorImageFile),
+                              imagePickerBox('Back Image', (file) {
+                                setState(() => backImageFile = file);
+                              }, backImageFile),
+                            ],
                           ),
                         ),
 
-                        items: cars.map((car) {
-                          return DropdownMenuItem<String>(
-                            value: car['name'],
-                            child: Row(
-                              children: [
-                                Image.asset(
-                                  car['image']!,
-                                  width: 40,
-                                  height: 40,
-                                ),
-                                const SizedBox(width: 10),
-                                Text(car['name']!),
-                              ],
-                            ),
-                          );
-                        }).toList(),
-                        onChanged: (value) {},
-                      ),
-                    ],
-                  ),
+                        const SizedBox(height: 25),
 
-                  const SizedBox(height: 20),
-
-                  SizedBox(
-                    height: 220,
-                    child: ListView(
-                      scrollDirection: Axis.horizontal,
-                      padding: const EdgeInsets.symmetric(horizontal: 20),
-                      children: [
-                        uploadBox('Tap to upload Car Image'),
-                        uploadBox('Tap to upload Car Side View Image'),
-                        uploadBox('Tap to upload Car Interior View Image'),
-                        uploadBox('Tap to upload Car Back View Image'),
+                        ElevatedButton(
+                          onPressed: updateCar,
+                          child: const Text('Update Car'),
+                        ),
                       ],
                     ),
                   ),
-                  Padding(
-                    padding: const EdgeInsets.all(30),
-                    child: ElevatedButton(
-                      onPressed: () {},
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color.fromARGB(
-                          255,
-                          180,
-                          180,
-                          180,
-                        ),
-                        padding: const EdgeInsets.symmetric(
-                          vertical: 14,
-                          horizontal: 20,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(30),
-                        ),
-                      ),
-                      child: const Text(
-                        'Update Car',
-                        style: TextStyle(
-                          color: Color.fromARGB(255, 90, 90, 90),
-                          fontSize: 18,
-                          fontStyle: FontStyle.italic,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+              ],
             ),
           ),
         ],
@@ -1374,213 +1422,170 @@ class UpdateCar extends StatelessWidget {
   }
 }
 
-class Remove extends StatelessWidget {
+class Remove extends StatefulWidget {
   final String page;
   const Remove({super.key, required this.page});
+
+  @override
+  State<Remove> createState() => _RemoveState();
+}
+
+class _RemoveState extends State<Remove> {
+  final _formKey = GlobalKey<FormState>();
+
+  final TextEditingController searchController = TextEditingController();
+  final TextEditingController reasonController = TextEditingController();
+
+  ar? selectedCar;
+
   final List<Map<String, String>> cars = const [
     {'image': 'assets/images/toyota.png', 'name': 'Toyota'},
     {'image': 'assets/images/honda.png', 'name': 'Honda'},
     {'image': 'assets/images/kia.png', 'name': 'Kia'},
     {'image': 'assets/images/ford.png', 'name': 'Ford'},
-    {'image': 'assets/images/rangrover.png', 'name': 'Range Rover'},
-    {'image': 'assets/images/jeep.png', 'name': 'Jeep'},
-    {'image': 'assets/images/skoda.png', 'name': 'Skoda'},
-    {'image': 'assets/images/Acura.png', 'name': 'Acura'},
-    {'image': 'assets/images/nissan.png', 'name': 'Nissan'},
-    {'image': 'assets/images/volkswagen.png', 'name': 'Volkswagen'},
-    {'image': 'assets/images/subaru.png', 'name': 'Subaru'},
-    {'image': 'assets/images/lexus.png', 'name': 'Lexus'},
     {'image': 'assets/images/bmw.png', 'name': 'BMW'},
     {'image': 'assets/images/tesla.png', 'name': 'Tesla'},
-    {'image': 'assets/images/audi.png', 'name': 'Audi'},
-    {'image': 'assets/images/chevrolet.png', 'name': 'Chevrolet'},
-    {'image': 'assets/images/mustang.png', 'name': 'Mustang'},
-    {'image': 'assets/images/Jaguar.png', 'name': 'Jaguar'},
-    {'image': 'assets/images/dodge.png', 'name': 'Dodge'},
-    {'image': 'assets/images/RollsRoyce.png', 'name': 'Rolls Royce'},
-    {'image': 'assets/images/maserati.png', 'name': 'Maserati'},
-    {'image': 'assets/images/ferrari.png', 'name': 'Ferrari'},
-    {'image': 'assets/images/lamp.png', 'name': 'Lamborghini'},
-    {'image': 'assets/images/porsche.png', 'name': 'Porsche'},
-    {'image': 'assets/images/mclaren.png', 'name': 'McLaren'},
-    {'image': 'assets/images/astonmartin.png', 'name': 'Aston Martin'},
-    {'image': 'assets/images/buggati.png', 'name': 'Bugatti'},
-    {'image': 'assets/images/mercedes.png', 'name': 'Mercedes'},
-    {'image': 'assets/images/bentley.png', 'name': 'Bentley'},
   ];
+
+  void loadCar() {
+    try {
+      ar car = carsList.firstWhere(
+        (c) => c.name.toLowerCase() == searchController.text.toLowerCase(),
+      );
+
+      setState(() {
+        selectedCar = car;
+      });
+    } catch (e) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Car not found')));
+    }
+  }
+
+  void removeCar() {
+    if (_formKey.currentState!.validate() && selectedCar != null) {
+      setState(() {
+        if (selectedCar!.numberofcar > 1) {
+          // لو الكمية أكبر من 1، نقصها فقط
+          selectedCar!.numberofcar--;
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Quantity decreased by 1')),
+          );
+        } else {
+          // لو الكمية 1، احذف السيارة من الليست
+          carsList.remove(selectedCar);
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Car removed completely')),
+          );
+        }
+
+        // إعادة تعيين الـ UI
+        selectedCar = null;
+        searchController.clear();
+        reasonController.clear();
+      });
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        backgroundColor: Colors.black,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
-          color: const Color.fromARGB(210, 136, 132, 132),
-          onPressed: () {
-            if (page == 'Employee') {
-              Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(builder: (context) => const Employeesignin()),
-              );
-            } else {
-              Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(builder: (context) => const ManagerSign()),
-              );
-            }
-          },
+          onPressed: () => Navigator.pop(context),
         ),
-        backgroundColor: Colors.black,
-        title: Row(
-          children: [
-            Image.asset('assets/images/brand.png', height: 40),
-            const SizedBox(width: 10),
-            const Text(
-              'WheelHouse',
-              style: TextStyle(
-                fontFamily: 'Times New Roman',
-                fontSize: 24,
-                color: Color.fromARGB(211, 173, 168, 168),
-                fontWeight: FontWeight.bold,
-                fontStyle: FontStyle.italic,
-              ),
-            ),
-          ],
-        ),
+        title: const Text('WheelHouse'),
       ),
       body: Stack(
         children: [
           Positioned.fill(
             child: Image.asset(
-              page == 'Manager'
+              widget.page == 'Manager'
                   ? 'assets/images/managerback.png'
                   : 'assets/images/empoyeeback.png',
               fit: BoxFit.cover,
             ),
           ),
-          Positioned.fill(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: TextField(
-                      textAlign: TextAlign.center,
-                      decoration: InputDecoration(
-                        hintText: 'Name of the Car',
-                        filled: true,
-                        fillColor: const Color.fromARGB(
-                          255,
-                          162,
-                          148,
-                          148,
-                        ).withOpacity(0.1),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(30),
-                          borderSide: BorderSide.none,
-                        ),
-                        contentPadding: const EdgeInsets.all(20),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 20),
+          SingleChildScrollView(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              children: [
+                // 🔍 SEARCH
+                TextField(
+                  controller: searchController,
+                  textAlign: TextAlign.center,
+                  onSubmitted: (_) => loadCar(),
+                  decoration: inputDecoration('Name of the Car'),
+                ),
 
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: TextField(
-                      textAlign: TextAlign.center,
-                      decoration: InputDecoration(
-                        hintText: 'Why you wanna to remove it ',
-                        filled: true,
-                        fillColor: const Color.fromARGB(
-                          255,
-                          174,
-                          165,
-                          165,
-                        ).withOpacity(0.1),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(30),
-                          borderSide: BorderSide.none,
-                        ),
-                        contentPadding: const EdgeInsets.all(20),
-                      ),
-                    ),
-                  ),
+                const SizedBox(height: 10),
 
-                  const SizedBox(height: 20),
+                ElevatedButton(onPressed: loadCar, child: const Text('Load')),
 
-                  Column(
-                    children: [
-                      Text(
-                        'Select car Brand',
-                        style: const TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(height: 20),
-                      DropdownButton<String>(
-                        dropdownColor: Colors.black,
-                        hint: const Text(
-                          'Select a car',
-                          style: TextStyle(
-                            color: Color.fromARGB(0, 225, 210, 210),
+                const SizedBox(height: 25),
+
+                if (selectedCar != null)
+                  Form(
+                    key: _formKey,
+                    child: Column(
+                      children: [
+                        // CONFIRM DATA
+                        Text(
+                          'Car Found',
+                          style: const TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
                           ),
                         ),
 
-                        items: cars.map((car) {
-                          return DropdownMenuItem<String>(
-                            value: car['name'],
-                            child: Row(
-                              children: [
-                                Image.asset(
-                                  car['image']!,
-                                  width: 40,
-                                  height: 40,
-                                ),
-                                const SizedBox(width: 10),
-                                Text(car['name']!),
-                              ],
-                            ),
-                          );
-                        }).toList(),
-                        onChanged: (value) {},
-                      ),
-                    ],
-                  ),
+                        const SizedBox(height: 10),
 
-                  Padding(
-                    padding: const EdgeInsets.all(30),
-                    child: ElevatedButton(
-                      onPressed: () {},
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color.fromARGB(
-                          255,
-                          180,
-                          180,
-                          180,
+                        Text(
+                          'Name: ${selectedCar!.name}',
+                          style: const TextStyle(fontSize: 16),
                         ),
-                        padding: const EdgeInsets.symmetric(
-                          vertical: 14,
-                          horizontal: 20,
+                        Text(
+                          'Color: ${selectedCar!.color}',
+                          style: const TextStyle(fontSize: 16),
                         ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(30),
+                        Text(
+                          'Brand: ${selectedCar!.brand}',
+                          style: const TextStyle(fontSize: 16),
                         ),
-                      ),
-                      child: const Text(
-                        'Remove Car',
-                        style: TextStyle(
-                          color: Color.fromARGB(255, 90, 90, 90),
-                          fontSize: 18,
-                          fontStyle: FontStyle.italic,
-                          fontWeight: FontWeight.bold,
+                        Text(
+                          'Quantity: ${selectedCar!.numberofcar}',
+                          style: const TextStyle(fontSize: 16),
                         ),
-                      ),
+
+                        const SizedBox(height: 20),
+
+                        // REASON
+                        TextFormField(
+                          controller: reasonController,
+                          textAlign: TextAlign.center,
+                          validator: (v) =>
+                              v == null || v.isEmpty ? 'Enter reason' : null,
+                          decoration: inputDecoration(
+                            'Why you want to remove it',
+                          ),
+                        ),
+
+                        const SizedBox(height: 30),
+
+                        ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.red[300],
+                          ),
+                          onPressed: removeCar,
+                          child: const Text('Remove Car'),
+                        ),
+                      ],
                     ),
                   ),
-                ],
-              ),
+              ],
             ),
           ),
         ],
@@ -2118,604 +2123,40 @@ class RentedCars extends StatelessWidget {
   }
 }
 
-class ViewCars extends StatelessWidget {
+class ViewCars extends StatefulWidget {
   final String page;
 
-  ViewCars({super.key, required this.page});
+  const ViewCars({super.key, required this.page});
 
-  final List<String> brands = [
-    'BMW',
-    'Mercedes',
-    'Rolls Royce',
-    'Tesla',
-    'Bentley',
-    'Lexus',
-    'Porsche',
-    'Lamborghini',
-    'Maserati',
-    'Aston Martin',
-    'McLaren',
-    'Bugatti',
-    'Audi',
-    'Chevrolet',
-    'Subaru',
-    'Volkswagen',
-    'Ford',
-    'Toyota',
-    'Jaguar',
-    'Dodge',
-  ];
+  @override
+  State<ViewCars> createState() => _ViewCarsState();
+}
 
-  final List<List<Map<String, String>>> carsByBrand = [
-    [
-      {'image': 'assets/images/bmwx6.png', 'name': 'BMW X6', 'number': '22'},
-      {'image': 'assets/images/bmwm4.png', 'name': 'BMW M4', 'number': '15'},
-      {'image': 'assets/images/bmwz4.png', 'name': 'BMW Z4', 'number': '19'},
-      {'image': 'assets/images/bmwx3.png', 'name': 'BMW X3', 'number': '19'},
-      {'image': 'assets/images/bmwi8.png', 'name': 'BMW i8', 'number': '7'},
-      {'image': 'assets/images/bmwx7.png', 'name': 'BMW X7', 'number': '18'},
-      {
-        'image': 'assets/images/bmw7.png',
-        'name': 'BMW 7 Series',
-        'number': '12',
-      },
-    ],
-    [
-      {
-        'image': 'assets/images/AMGGT.png',
-        'name': 'Mercedes-AMG GT',
-        'number': '12',
-      },
-      {
-        'image': 'assets/images/sclass.png',
-        'name': 'Mercedes-Benz S-Class',
-        'number': '12',
-      },
-      {
-        'image': 'assets/images/gclass.png',
-        'name': 'Mercedes-Benz G-Class',
-        'number': '12',
-      },
-      {
-        'image': 'assets/images/aclass.png',
-        'name': 'Mercedes-Benz A-Class',
-        'number': '12',
-      },
-      {
-        'image': 'assets/images/eclass.png',
-        'name': 'Mercedes-Benz E-Class',
-        'number': '12',
-      },
-      {
-        'image': 'assets/images/CClass.png',
-        'name': 'Mercedes-Benz C-Class',
-        'number': '12',
-      },
-    ],
-    [
-      {
-        'image': 'assets/images/silver.png',
-        'name': 'Rolls Royce Silver Shadow',
-        'number': '5',
-      },
-      {
-        'image': 'assets/images/dawn.png',
-        'name': 'Rolls Royce Dawn',
-        'number': '16',
-      },
-      {
-        'image': 'assets/images/ghost.png',
-        'name': 'Rolls Royce Ghost',
-        'number': '12',
-      },
-      {
-        'image': 'assets/images/phantom.png',
-        'name': 'Rolls Royce Phantom',
-        'number': '7',
-      },
-      {
-        'image': 'assets/images/cullinan.png',
-        'name': 'Rolls Royce Cullinan',
-        'number': '10',
-      },
-    ],
-    [
-      {
-        'image': 'assets/images/TModel S.png',
-        'name': 'Tesla Model S',
-        'number': '15',
-      },
-      {
-        'image': 'assets/images/Model 3.png',
-        'name': 'Tesla Model 3',
-        'number': '13',
-      },
-      {
-        'image': 'assets/images/Model X.png',
-        'name': 'Tesla Model X',
-        'number': '10',
-      },
-      {
-        'image': 'assets/images/Model Y.png',
-        'name': 'Tesla Model Y',
-        'number': '15',
-      },
-      {
-        'image': 'assets/images/Cybertruck.png',
-        'name': 'Tesla Cybertruck',
-        'number': '4',
-      },
-      {
-        'image': 'assets/images/Roadster.png',
-        'name': 'Tesla Roadster',
-        'number': '12',
-      },
-    ],
-    [
-      {
-        'image': 'assets/images/ContinentalGT.png',
-        'name': 'Bentley Continental GT',
-        'number': '9',
-      },
-      {
-        'image': 'assets/images/FlyingSpur.png',
-        'name': 'Bentley Flying Spur',
-        'number': '5',
-      },
-      {
-        'image': 'assets/images/Mulsanne.png',
-        'name': 'Bentley Mulsanne',
-        'number': '12',
-      },
-      {
-        'image': 'assets/images/Bentayga.png',
-        'name': 'Bentley Bentayga',
-        'number': '8',
-      },
-    ],
-    [
-      {'image': 'assets/images/RX.png', 'name': 'Lexus RX', 'number': '12'},
-      {'image': 'assets/images/ES.png', 'name': 'Lexus ES', 'number': '12'},
-      {'image': 'assets/images/NX.png', 'name': 'Lexus NX', 'number': '12'},
-      {'image': 'assets/images/LS.png', 'name': 'Lexus LS', 'number': '12'},
-      {'image': 'assets/images/GX.png', 'name': 'Lexus GX', 'number': '12'},
-      {'image': 'assets/images/LX.png', 'name': 'Lexus LX', 'number': '12'},
-      {'image': 'assets/images/RC.png', 'name': 'Lexus RC', 'number': '12'},
-    ],
-    [
-      {'image': 'assets/images/911.png', 'name': 'Porsche 911', 'number': '14'},
-      {
-        'image': 'assets/images/Cayenne.png',
-        'name': 'Porsche Cayenne',
-        'number': '18',
-      },
-      {
-        'image': 'assets/images/Macan.png',
-        'name': 'Porsche Macan',
-        'number': '21',
-      },
-      {
-        'image': 'assets/images/Panamera.png',
-        'name': 'Porsche Panamera',
-        'number': '11',
-      },
-      {
-        'image': 'assets/images/718 Boxster.png',
-        'name': 'Porsche 718 Boxster',
-        'number': '9',
-      },
-      {
-        'image': 'assets/images/718 Cayman.png',
-        'name': 'Porsche 718 Cayman',
-        'number': '10',
-      },
-    ],
-    [
-      {
-        'image': 'assets/images/aventador.png',
-        'name': 'Lamborghini Aventador',
-        'number': '6',
-      },
-      {
-        'image': 'assets/images/huracan.png',
-        'name': 'Lamborghini Huracán',
-        'number': '12',
-      },
-      {
-        'image': 'assets/images/urus.png',
-        'name': 'Lamborghini Urus',
-        'number': '17',
-      },
-      {
-        'image': 'assets/images/gallardo.png',
-        'name': 'Lamborghini Gallardo',
-        'number': '8',
-      },
-      {
-        'image': 'assets/images/sian.png',
-        'name': 'Lamborghini Sián',
-        'number': '3',
-      },
-      {
-        'image': 'assets/images/murcielago.png',
-        'name': 'Lamborghini Murciélago',
-        'number': '5',
-      },
-      {
-        'image': 'assets/images/reventon.png',
-        'name': 'Lamborghini Reventón',
-        'number': '2',
-      },
-      {
-        'image': 'assets/images/centenario.png',
-        'name': 'Lamborghini Centenario',
-        'number': '1',
-      },
-      {
-        'image': 'assets/images/diablo.png',
-        'name': 'Lamborghini Diablo',
-        'number': '4',
-      },
-    ],
-    [
-      {
-        'image': 'assets/images/ghibli.png',
-        'name': 'Maserati Ghibli',
-        'number': '13',
-      },
-      {
-        'image': 'assets/images/levante.png',
-        'name': 'Maserati Levante',
-        'number': '16',
-      },
-      {
-        'image': 'assets/images/quattroporte.png',
-        'name': 'Maserati Quattroporte',
-        'number': '7',
-      },
-      {
-        'image': 'assets/images/granCabrio.png',
-        'name': 'Maserati GranCabrio',
-        'number': '5',
-      },
-      {
-        'image': 'assets/images/alfieri.png',
-        'name': 'Maserati Alfieri',
-        'number': '3',
-      },
-      {
-        'image': 'assets/images/merak.png',
-        'name': 'Maserati Merak',
-        'number': '4',
-      },
-    ],
-    [
-      {
-        'image': 'assets/images/DB5.png',
-        'name': 'Aston Martin DB5',
-        'number': '6',
-      },
-      {
-        'image': 'assets/images/Vanquish.png',
-        'name': 'Aston Martin Vanquish',
-        'number': '8',
-      },
-      {
-        'image': 'assets/images/Rapide.png',
-        'name': 'Aston Martin Rapide',
-        'number': '5',
-      },
-      {
-        'image': 'assets/images/Valkyrie.png',
-        'name': 'Aston Martin Valkyrie',
-        'number': '2',
-      },
-      {
-        'image': 'assets/images/DBSSuperleggera.png',
-        'name': ' DBS Superleggera',
-        'number': '4',
-      },
-    ],
-    [
-      {'image': 'assets/images/f1.png', 'name': 'McLaren F1', 'number': '5'},
-      {
-        'image': 'assets/images/720S.png',
-        'name': 'McLaren 720S',
-        'number': '7',
-      },
-      {
-        'image': 'assets/images/650S.png',
-        'name': 'McLaren 650S',
-        'number': '6',
-      },
-      {
-        'image': 'assets/images/Senna.png',
-        'name': 'McLaren Senna',
-        'number': '4',
-      },
-      {
-        'image': 'assets/images/artura.png',
-        'name': 'McLaren Artura',
-        'number': '3',
-      },
-      {
-        'image': 'assets/images/Elva.png',
-        'name': 'McLaren Elva',
-        'number': '2',
-      },
-      {
-        'image': 'assets/images/765LT.png',
-        'name': 'McLaren 765LT',
-        'number': '1',
-      },
-    ],
-    [
-      {
-        'image': 'assets/images/veyron.png',
-        'name': 'Bugatti Veyron',
-        'number': '5',
-      },
-      {
-        'image': 'assets/images/chiron.png',
-        'name': 'Bugatti Chiron',
-        'number': '4',
-      },
-      {
-        'image': 'assets/images/divo.png',
-        'name': 'Bugatti Divo',
-        'number': '3',
-      },
-      {
-        'image': 'assets/images/EB110.png',
-        'name': 'Bugatti EB110',
-        'number': '2',
-      },
-      {
-        'image': 'assets/images/LaVoitureNoire.png',
-        'name': 'Bugatti La Voiture Noire',
-        'number': '1',
-      },
-    ],
-    [
-      {'image': 'assets/images/A4.png', 'name': 'Audi A4', 'number': '6'},
-      {'image': 'assets/images/TT.png', 'name': 'Audi TT', 'number': '5'},
-      {'image': 'assets/images/AudiQ7.png', 'name': 'Audi Q7', 'number': '4'},
-      {'image': 'assets/images/AudiR8.png', 'name': 'Audi R8', 'number': '3'},
-      {
-        'image': 'assets/images/e-tronGT.png',
-        'name': 'Audi e-tron GT',
-        'number': '2',
-      },
-      {'image': 'assets/images/AudiRS6.png', 'name': 'Audi RS6', 'number': '1'},
-      {'image': 'assets/images/AudiQ3.png', 'name': 'Audi Q3', 'number': '7'},
-    ],
-    [
-      {
-        'image': 'assets/images/ChevroletCamaro.png',
-        'name': 'Chevrolet Camaro',
-        'number': '5',
-      },
-      {
-        'image': 'assets/images/ChevroletCorvette.png',
-        'name': 'Chevrolet Corvette',
-        'number': '6',
-      },
-      {
-        'image': 'assets/images/Silverad.png',
-        'name': 'Chevrolet Silverado',
-        'number': '4',
-      },
-      {
-        'image': 'assets/images/Tahoe.png',
-        'name': 'Chevrolet Tahoe',
-        'number': '3',
-      },
-      {
-        'image': 'assets/images/Impala.png',
-        'name': 'Chevrolet Impala 1964',
-        'number': '2',
-      },
-      {
-        'image': 'assets/images/Cruze.png',
-        'name': 'Chevrolet Cruze',
-        'number': '1',
-      },
-      {
-        'image': 'assets/images/Blazer.png',
-        'name': 'Chevrolet Blazer',
-        'number': '7',
-      },
-    ],
-    [
-      {
-        'image': 'assets/images/Outback.png',
-        'name': 'Subaru Outback',
-        'number': '6',
-      },
-      {
-        'image': 'assets/images/Forester.png',
-        'name': 'Subaru Forester',
-        'number': '5',
-      },
-      {
-        'image': 'assets/images/Crosstrek.png',
-        'name': 'Subaru Crosstrek',
-        'number': '4',
-      },
-      {
-        'image': 'assets/images/Legacy.png',
-        'name': 'Subaru Legacy',
-        'number': '3',
-      },
-      {'image': 'assets/images/BRZ.png', 'name': 'Subaru BRZ', 'number': '2'},
-      {'image': 'assets/images/WRX.png', 'name': 'Subaru WRX', 'number': '1'},
-    ],
-    [
-      {
-        'image': 'assets/images/Jetta.png',
-        'name': 'Volkswagen Jetta',
-        'number': '7',
-      },
-      {
-        'image': 'assets/images/Passat.png',
-        'name': 'Volkswagen Passat',
-        'number': '6',
-      },
-      {
-        'image': 'assets/images/Tiguan.png',
-        'name': 'Volkswagen Tiguan',
-        'number': '5',
-      },
-      {
-        'image': 'assets/images/Atlas.png',
-        'name': 'Volkswagen Atlas',
-        'number': '4',
-      },
-      {
-        'image': 'assets/images/Beetle.png',
-        'name': 'Volkswagen Beetle',
-        'number': '3',
-      },
-      {
-        'image': 'assets/images/Polo.png',
-        'name': 'Volkswagen Polo',
-        'number': '2',
-      },
-      {
-        'image': 'assets/images/Arteon.png',
-        'name': 'Volkswagen Arteon',
-        'number': '1',
-      },
-    ],
-    [
-      {'image': 'assets/images/F‑150.png', 'name': 'Ford F‑150', 'number': '8'},
-      {
-        'image': 'assets/images/Explorer.png',
-        'name': 'Ford Explorer',
-        'number': '7',
-      },
-      {
-        'image': 'assets/images/Escape.png',
-        'name': 'Ford Escape',
-        'number': '6',
-      },
-      {
-        'image': 'assets/images/Ranger.png',
-        'name': 'Ford Ranger',
-        'number': '5',
-      },
-      {
-        'image': 'assets/images/Bronco.png',
-        'name': 'Ford Bronco',
-        'number': '4',
-      },
-      {
-        'image': 'assets/images/Fusion.png',
-        'name': 'Ford Fusion',
-        'number': '3',
-      },
-      {'image': 'assets/images/Edge.png', 'name': 'Ford Edge', 'number': '2'},
-      {
-        'image': 'assets/images/Expedition.png',
-        'name': 'Ford Expedition',
-        'number': '1',
-      },
-    ],
-    [
-      {
-        'image': 'assets/images/Supra.png',
-        'name': 'Toyota Supra',
-        'number': '6',
-      },
-      {
-        'image': 'assets/images/LandCruiser.png',
-        'name': 'Toyota Land Cruiser',
-        'number': '5',
-      },
-      {'image': 'assets/images/RAV4.png', 'name': 'Toyota RAV4', 'number': '4'},
-      {
-        'image': 'assets/images/Highlander.png',
-        'name': 'Toyota Highlander',
-        'number': '3',
-      },
-      {
-        'image': 'assets/images/Tacoma.png',
-        'name': 'Toyota Tacoma',
-        'number': '2',
-      },
-      {
-        'image': 'assets/images/4Runner.png',
-        'name': 'Toyota 4Runner',
-        'number': '1',
-      },
-    ],
-    [
-      {
-        'image': 'assets/images/F‑Type.png',
-        'name': 'Jaguar F‑Type',
-        'number': '6',
-      },
-      {'image': 'assets/images/XE.png', 'name': 'Jaguar XE', 'number': '5'},
-      {'image': 'assets/images/XJ.png', 'name': 'Jaguar XJ', 'number': '4'},
-      {
-        'image': 'assets/images/E‑Pace.png',
-        'name': 'Jaguar E‑Pace',
-        'number': '3',
-      },
-      {
-        'image': 'assets/images/F‑Pace.png',
-        'name': 'Jaguar F‑Pace',
-        'number': '2',
-      },
-      {
-        'image': 'assets/images/I‑Pace.png',
-        'name': 'Jaguar I‑Pace',
-        'number': '1',
-      },
-    ],
-    [
-      {
-        'image': 'assets/images/Charge.png',
-        'name': 'Dodge Charger',
-        'number': '6',
-      },
-      {
-        'image': 'assets/images/Challenger.png',
-        'name': 'Dodge Challenger',
-        'number': '5',
-      },
-      {
-        'image': 'assets/images/Journey.png',
-        'name': 'Dodge Journey',
-        'number': '4',
-      },
-      {
-        'image': 'assets/images/Ram1500.png',
-        'name': 'Dodge Ram 1500',
-        'number': '3',
-      },
-      {
-        'image': 'assets/images/DodgeDart.png',
-        'name': 'Dodge Dart',
-        'number': '2',
-      },
-      {
-        'image': 'assets/images/DodgeViper.png',
-        'name': 'Dodge Viper',
-        'number': '1',
-      },
-    ],
-  ];
+class _ViewCarsState extends State<ViewCars> {
+  String searchText = '';
 
   @override
   Widget build(BuildContext context) {
+    /// فلترة حسب البحث
+    final filteredCars = carsList.where((car) {
+      return car.name.toLowerCase().contains(searchText.toLowerCase()) ||
+          car.brand.toLowerCase().contains(searchText.toLowerCase());
+    }).toList();
+
+    /// تجميع حسب البراند
+    final Map<String, List<ar>> groupedCars = {};
+    for (var car in filteredCars) {
+      groupedCars.putIfAbsent(car.brand, () => []);
+      groupedCars[car.brand]!.add(car);
+    }
+
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           color: const Color.fromARGB(210, 136, 132, 132),
           onPressed: () {
-            if (page == 'Employee') {
+            if (widget.page == 'Employee') {
               Navigator.pushReplacement(
                 context,
                 MaterialPageRoute(builder: (context) => const Employeesignin()),
@@ -2750,125 +2191,153 @@ class ViewCars extends StatelessWidget {
         children: [
           Positioned.fill(
             child: Image.asset(
-              page == 'Manager'
+              widget.page == 'Manager'
                   ? 'assets/images/managerback.png'
                   : 'assets/images/empoyeeback.png',
               fit: BoxFit.cover,
             ),
           ),
-          Stack(
-            children: [
-              Positioned.fill(
-                child: Image.asset(
-                  page == 'Manager'
-                      ? 'assets/images/managerback.png'
-                      : 'assets/images/empoyeeback.png',
-                  fit: BoxFit.cover,
+
+          /// SEARCH BAR
+          Positioned(
+            top: 20,
+            left: 20,
+            right: 20,
+            child: TextField(
+              onChanged: (value) {
+                setState(() {
+                  searchText = value;
+                });
+              },
+              decoration: InputDecoration(
+                hintText: 'Search...',
+                filled: true,
+                fillColor: const Color.fromARGB(255, 160, 154, 154),
+                prefixIcon: const Icon(Icons.search),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(30),
+                  borderSide: BorderSide.none,
                 ),
               ),
-              Positioned(
-                top: 20,
-                left: 20,
-                right: 20,
-                child: TextField(
-                  decoration: InputDecoration(
-                    hintText: 'Search...',
-                    filled: true,
-                    fillColor: const Color.fromARGB(255, 160, 154, 154),
-                    prefixIcon: const Icon(Icons.search),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(30),
-                      borderSide: BorderSide.none,
+            ),
+          ),
+
+          /// LIST
+          Positioned(
+            top: 90,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: groupedCars.isEmpty
+                ? const Center(
+                    child: Text(
+                      'No cars found',
+                      style: TextStyle(color: Colors.white, fontSize: 18),
                     ),
-                  ),
-                ),
-              ),
-              Positioned(
-                top: 90, // start below search bar
-                left: 0,
-                right: 0,
-                bottom: 0,
-                child: ListView.builder(
-                  padding: const EdgeInsets.symmetric(vertical: 20),
-                  itemCount: brands.length,
-                  itemBuilder: (context, brandIndex) {
-                    final brandName = brands[brandIndex];
-                    final cars = carsByBrand[brandIndex];
-                    return Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 8,
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            brandName,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 22,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          ...cars.map(
-                            (car) => Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 4),
-                              child: Row(
-                                children: [
-                                  Image.asset(
-                                    car['image']!,
-                                    width: 80,
-                                    height: 60,
-                                    fit: BoxFit.cover,
-                                  ),
-                                  const SizedBox(width: 16),
-                                  Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        car['name']!,
-                                        style: const TextStyle(
-                                          color: Color.fromARGB(
-                                            255,
-                                            229,
-                                            227,
-                                            227,
-                                          ),
-                                          fontSize: 18,
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 4),
-                                      Text(
-                                        car['number']!,
-                                        style: const TextStyle(
-                                          color: Color.fromARGB(
-                                            255,
-                                            229,
-                                            227,
-                                            227,
-                                          ),
-                                          fontSize: 16,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ],
+                  )
+                : ListView.builder(
+                    padding: const EdgeInsets.symmetric(vertical: 20),
+                    itemCount: groupedCars.keys.length,
+                    itemBuilder: (context, index) {
+                      final brand = groupedCars.keys.elementAt(index);
+                      final brandCars = groupedCars[brand]!;
+
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 8,
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            /// BRAND NAME
+                            Text(
+                              brand,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 22,
+                                fontWeight: FontWeight.bold,
                               ),
                             ),
-                          ),
-                        ],
-                      ),
-                    );
-                  },
-                ),
-              ),
-            ],
+                            const SizedBox(height: 8),
+
+                            /// CARS
+                            ...brandCars.map(
+                              (car) => Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 6,
+                                ),
+                                child: Row(
+                                  children: [
+                                    _carImage(car.mainImage),
+                                    const SizedBox(width: 16),
+                                    Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          car.name,
+                                          style: const TextStyle(
+                                            color: Color.fromARGB(
+                                              255,
+                                              229,
+                                              227,
+                                              227,
+                                            ),
+                                            fontSize: 18,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 4),
+                                        Text(
+                                          'Available: ${car.numberofcar}',
+                                          style: TextStyle(
+                                            color: const Color.fromARGB(
+                                              200,
+                                              200,
+                                              200,
+                                              200,
+                                            ),
+                                            fontSize: 16,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
           ),
         ],
       ),
+    );
+  }
+
+  /// IMAGE HANDLER
+  Widget _carImage(String imagePath) {
+    if (imagePath.isEmpty) {
+      return Image.asset(
+        'assets/images/car_placeholder.png',
+        width: 80,
+        height: 60,
+        fit: BoxFit.cover,
+      );
+    }
+
+    if (imagePath.startsWith('assets/')) {
+      return Image.asset(imagePath, width: 80, height: 60, fit: BoxFit.cover);
+    }
+
+    return Image.file(
+      File(imagePath),
+      width: 80,
+      height: 60,
+      fit: BoxFit.cover,
     );
   }
 }
