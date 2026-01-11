@@ -1,7 +1,13 @@
+import 'dart:io';
+
 import 'package:project_app/Register.dart';
 import 'package:flutter/material.dart';
-import 'package:project_app/Cars.dart';
-import 'package:project_app/Manager.dart';
+import 'package:project_app/Manager.dart'; // <-- clientsList
+
+import 'cart_item.dart'; // <-- cartItems
+import 'Rental.dart';
+import 'Client.dart';
+import 'ar.dart';
 
 class Customer extends StatelessWidget {
   const Customer({super.key});
@@ -450,241 +456,17 @@ class Customerstatus extends State<CustomerSign> {
                                 0.10,
                               ),
                               onTap: () {
-                                String carName = car['name']!;
-                                if (carName == 'Rolls Royce') {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) =>
-                                          const RollsRoyce(status: 'Customer'),
-                                    ),
-                                  );
-                                } else if (carName == 'BMW') {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) =>
-                                          const BMW(status: 'Customer'),
-                                    ),
-                                  );
-                                } else if (carName == 'Maserati') {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) =>
-                                          const Maserati(status: 'Customer'),
-                                    ),
-                                  );
-                                } else if (carName == 'Range Rover') {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) =>
-                                          const RangeRover(status: 'Customer'),
-                                    ),
-                                  );
-                                } else if (carName == 'Ferrari') {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) =>
-                                          const Ferrari(status: 'Customer'),
-                                    ),
-                                  );
-                                } else if (carName == 'Lamborghini') {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) =>
-                                          Lamborghini(status: 'Customer'),
-                                    ),
-                                  );
-                                } else if (carName == 'Bentley') {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) =>
-                                          Bentley(status: 'Customer'),
-                                    ),
-                                  );
-                                } else if (carName == 'Porsche') {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) =>
-                                          Porsche(status: 'Customer'),
-                                    ),
-                                  );
-                                } else if (carName == 'Mercedes') {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) =>
-                                          const Mercedes(status: 'Customer'),
-                                    ),
-                                  );
-                                } else if (carName == 'Aston Martin') {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) =>
-                                          const astonmartin(status: 'Customer'),
-                                    ),
-                                  );
-                                } else if (carName == 'Bugatti') {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) =>
-                                          const Bugatti(status: 'Customer'),
-                                    ),
-                                  );
-                                } else if (carName == 'McLaren') {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) =>
-                                          const McLaren(status: 'Customer'),
-                                    ),
-                                  );
-                                } else if (carName == 'Audi') {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) =>
-                                          const Audi(status: 'Customer'),
-                                    ),
-                                  );
-                                } else if (carName == 'Dodge') {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) =>
-                                          const Dodge(status: 'Customer'),
-                                    ),
-                                  );
-                                } else if (carName == 'Jaguar') {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) =>
-                                          const Jaguar(status: 'Customer'),
-                                    ),
-                                  );
-                                } else if (carName == 'Mustang') {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) =>
-                                          const Mustang(status: 'Customer'),
-                                    ),
-                                  );
-                                } else if (carName == 'Chevrolet') {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) =>
-                                          const Chevrolet(status: 'Customer'),
-                                    ),
-                                  );
-                                } else if (carName == 'Jeep') {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) =>
-                                          const Jeep(status: 'Customer'),
-                                    ),
-                                  );
-                                } else if (carName == 'Honda') {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) =>
-                                          const Honda(status: 'Customer'),
-                                    ),
-                                  );
-                                } else if (carName == 'Toyota') {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) =>
-                                          const Toyota(status: 'Customer'),
-                                    ),
-                                  );
-                                } else if (carName == 'Kia') {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) =>
-                                          const Kia(status: 'Customer'),
-                                    ),
-                                  );
-                                } else if (carName == 'Ford') {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) =>
-                                          const Ford(status: 'Customer'),
-                                    ),
-                                  );
-                                } else if (carName == 'Skoda') {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) =>
-                                          const Skoda(status: 'Customer'),
-                                    ),
-                                  );
-                                } else if (carName == 'Tesla') {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) =>
-                                          const Tesla(status: 'Customer'),
-                                    ),
-                                  );
-                                } else if (carName == 'Acura') {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) =>
-                                          const Acura(status: 'Customer'),
-                                    ),
-                                  );
-                                } else if (carName == 'Nissan') {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) =>
-                                          const Nissan(status: 'Customer'),
-                                    ),
-                                  );
-                                } else if (carName == 'Volkswagen') {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) =>
-                                          const Volkswagen(status: 'Customer'),
-                                    ),
-                                  );
-                                } else if (carName == 'Subaru') {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) =>
-                                          const Subaru(status: 'Customer'),
-                                    ),
-                                  );
-                                } else if (carName == 'Lexus') {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) =>
-                                          const Lexus(status: 'Customer'),
-                                    ),
-                                  );
-                                }
+                                final String brandName = car['name']!;
+
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) =>
+                                        BrandCarsPage(brandName: brandName),
+                                  ),
+                                );
                               },
+
                               child: Container(
                                 width: 150,
                                 margin: const EdgeInsets.symmetric(
@@ -774,6 +556,416 @@ class Customerstatus extends State<CustomerSign> {
           ),
         ],
       ),
+    );
+  }
+}
+
+class BrandCarsPage extends StatelessWidget {
+  final String brandName;
+
+  const BrandCarsPage({super.key, required this.brandName});
+
+  ImageProvider carImageProvider(String path) {
+    if (path.startsWith('assets/')) {
+      return AssetImage(path);
+    } else {
+      return FileImage(File(path));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final List<ar> brandCars = carsList
+        .where((car) => car.brand == brandName)
+        .toList();
+
+    return Scaffold(
+      backgroundColor: Colors.black,
+      appBar: AppBar(
+        backgroundColor: Colors.black,
+        elevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () => Navigator.pop(context),
+        ),
+        title: Text(
+          brandName,
+          style: const TextStyle(
+            fontFamily: 'Times New Roman',
+            fontStyle: FontStyle.italic,
+          ),
+        ),
+        centerTitle: true,
+      ),
+      body: brandCars.isEmpty
+          ? const Center(
+              child: Text(
+                'No cars available',
+                style: TextStyle(color: Colors.white70),
+              ),
+            )
+          : ListView.builder(
+              padding: const EdgeInsets.all(16),
+              itemCount: brandCars.length,
+              itemBuilder: (context, index) {
+                final car = brandCars[index];
+
+                return GestureDetector(
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => CarDetails(car: car),
+                      ),
+                    );
+                  },
+                  child: Container(
+                    margin: const EdgeInsets.only(bottom: 20),
+                    height: 230,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(22),
+                      image: DecorationImage(
+                        image: carImageProvider(car.mainImage),
+                        fit: BoxFit.cover,
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.4),
+                          blurRadius: 10,
+                          offset: const Offset(0, 6),
+                        ),
+                      ],
+                    ),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(22),
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            Colors.transparent,
+                            Colors.black.withOpacity(0.8),
+                          ],
+                        ),
+                      ),
+                      padding: const EdgeInsets.all(14),
+                      alignment: Alignment.bottomLeft,
+                      child: Text(
+                        car.name,
+                        style: const TextStyle(
+                          fontFamily: 'Times New Roman',
+                          fontSize: 20,
+                          fontStyle: FontStyle.italic,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+    );
+  }
+}
+
+class CarDetails extends StatelessWidget {
+  final ar car;
+
+  const CarDetails({super.key, required this.car});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.black,
+
+      appBar: AppBar(
+        backgroundColor: Colors.black,
+        elevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () => Navigator.pop(context),
+        ),
+        title: Text(
+          car.brand,
+          style: const TextStyle(
+            fontFamily: 'Times New Roman',
+            fontStyle: FontStyle.italic,
+          ),
+        ),
+        centerTitle: true,
+      ),
+
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          children: [
+            /// ================= MAIN IMAGE =================
+            ClipRRect(
+              borderRadius: BorderRadius.circular(22),
+              child: Image.file(
+                File(car.mainImage),
+                height: 230,
+                width: double.infinity,
+                fit: BoxFit.cover,
+              ),
+            ),
+
+            const SizedBox(height: 16),
+
+            /// ================= DETAILS =================
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.black.withOpacity(0.6),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Column(
+                children: [
+                  infoRow('Name', car.name),
+                  infoRow('Available', car.rented ? 'No' : 'Yes'),
+                  infoRow('Price per day', '${car.price} ₪'),
+                  infoRow('Color', car.color),
+                  infoRow('Fuel', car.fual == 0 ? 'Electric' : 'Fuel'),
+                  infoRow('Top Speed', '${car.topspeed} km/h'),
+                ],
+              ),
+            ),
+
+            const SizedBox(height: 24),
+
+            /// ================= EXTRA IMAGES =================
+            Row(
+              children: [
+                Expanded(child: imageCard(car.sideImage, 'Side View')),
+                const SizedBox(width: 12),
+                Expanded(child: imageCard(car.interiorImage, 'Interior')),
+                const SizedBox(width: 12),
+                Expanded(child: imageCard(car.backImage, 'Back View')),
+              ],
+            ),
+
+            const SizedBox(height: 30),
+
+            /// ================= ADD BUTTON =================
+            SizedBox(
+              width: double.infinity,
+              height: 52,
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.grey.shade300,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(30),
+                  ),
+                ),
+                onPressed: () {
+                  _showRentDialog(context, car);
+                },
+
+                child: const Text(
+                  'Add',
+                  style: TextStyle(
+                    color: Colors.black,
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _showRentDialog(BuildContext context, ar car) {
+    DateTime? startDate;
+    DateTime? endDate;
+    int totalDays = 0;
+    double totalPrice = 0;
+
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (context, setState) {
+            return AlertDialog(
+              backgroundColor: Colors.black,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+              ),
+              title: const Text(
+                'Select Rental Dates',
+                style: TextStyle(color: Colors.white),
+              ),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  /// START DATE
+                  ListTile(
+                    leading: const Icon(Icons.date_range, color: Colors.white),
+                    title: Text(
+                      startDate == null
+                          ? 'Select start date'
+                          : startDate!.toLocal().toString().split(' ')[0],
+                      style: const TextStyle(color: Colors.white),
+                    ),
+                    onTap: () async {
+                      final picked = await showDatePicker(
+                        context: context,
+                        initialDate: DateTime.now(),
+                        firstDate: DateTime.now(),
+                        lastDate: DateTime.now().add(const Duration(days: 365)),
+                      );
+
+                      if (picked != null) {
+                        setState(() {
+                          startDate = picked;
+
+                          // reset end date if invalid
+                          if (endDate != null &&
+                              endDate!.isBefore(startDate!)) {
+                            endDate = null;
+                            totalDays = 0;
+                            totalPrice = 0;
+                          }
+                        });
+                      }
+                    },
+                  ),
+
+                  /// END DATE
+                  ListTile(
+                    leading: const Icon(Icons.event, color: Colors.white),
+                    title: Text(
+                      endDate == null
+                          ? 'Select end date'
+                          : endDate!.toLocal().toString().split(' ')[0],
+                      style: const TextStyle(color: Colors.white),
+                    ),
+                    onTap: startDate == null
+                        ? null
+                        : () async {
+                            final picked = await showDatePicker(
+                              context: context,
+                              initialDate: startDate!.add(
+                                const Duration(days: 1),
+                              ),
+                              firstDate: startDate!.add(
+                                const Duration(days: 1),
+                              ),
+                              lastDate: DateTime.now().add(
+                                const Duration(days: 365),
+                              ),
+                            );
+
+                            if (picked != null) {
+                              setState(() {
+                                endDate = picked;
+                                totalDays = endDate!
+                                    .difference(startDate!)
+                                    .inDays;
+                                totalPrice = (totalDays * car.price).toDouble();
+                              });
+                            }
+                          },
+                  ),
+
+                  const SizedBox(height: 10),
+
+                  /// SUMMARY
+                  if (totalDays > 0)
+                    Column(
+                      children: [
+                        Text(
+                          'Days: $totalDays',
+                          style: const TextStyle(color: Colors.white70),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          'Total Price: $totalPrice ₪',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
+                    ),
+                ],
+              ),
+
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text('Cancel'),
+                ),
+                ElevatedButton(
+                  onPressed:
+                      (startDate == null || endDate == null || totalDays <= 0)
+                      ? null
+                      : () {
+                          // ✅ ADD TO CART / SAVE RENT
+                          Navigator.pop(context);
+
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('Car added successfully'),
+                            ),
+                          );
+                        },
+                  child: const Text('Confirm'),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+  }
+
+  /// ================= INFO ROW =================
+  Widget infoRow(String title, String value) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(
+            '$title:',
+            style: const TextStyle(color: Colors.white70, fontSize: 15),
+          ),
+          Text(
+            value,
+            style: const TextStyle(color: Colors.white, fontSize: 15),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// ================= IMAGE CARD =================
+  Widget imageCard(String imagePath, String title) {
+    return Column(
+      children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(16),
+          child: Image.file(
+            File(imagePath),
+            height: 110,
+            width: double.infinity,
+            fit: BoxFit.cover,
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          title,
+          style: const TextStyle(
+            color: Colors.white70,
+            fontFamily: 'Times New Roman',
+            fontSize: 13,
+          ),
+        ),
+      ],
     );
   }
 }
@@ -934,166 +1126,217 @@ class Profile extends StatelessWidget {
   }
 }
 
-class MyCart extends StatelessWidget {
+class MyCart extends StatefulWidget {
   const MyCart({super.key});
 
-  final List<Map<String, String>> cartItems = const [
-    {
-      'image': 'assets/images/bmwx6.png',
-      'name': 'BMW X6',
-      'price': '5000 ₪/day',
-      'date': '2025-12-30',
-    },
-    {
-      'image': 'assets/images/bmwm4.png',
-      'name': 'BMW M4',
-      'price': '4500 ₪/day',
-      'date': '2025-12-31',
-    },
-  ];
+  @override
+  State<MyCart> createState() => _MyCartState();
+}
 
+class _MyCartState extends State<MyCart> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.black,
+
       appBar: AppBar(
+        backgroundColor: Colors.black,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
-          color: const Color.fromARGB(210, 136, 132, 132),
-          onPressed: () {
-            Navigator.pushReplacement(
-              context,
-              MaterialPageRoute(builder: (context) => const CustomerSign()),
-            );
-          },
+          onPressed: () => Navigator.pop(context),
         ),
-        backgroundColor: Colors.black,
-        title: Row(
-          children: const [
-            Icon(
-              Icons.shopping_cart,
-              color: Color.fromARGB(255, 150, 142, 142),
-            ),
-            SizedBox(width: 10),
-            Text(
-              'My Cart',
-              style: TextStyle(
-                fontFamily: 'Times New Roman',
-                fontSize: 24,
-                color: Color.fromARGB(210, 136, 132, 132),
-                fontWeight: FontWeight.bold,
-                fontStyle: FontStyle.italic,
-              ),
-            ),
-          ],
-        ),
-      ),
-      body: Stack(
-        children: [
-          Positioned.fill(
-            child: Image.asset(
-              'assets/images/backgrounduser.png',
-              fit: BoxFit.cover,
-            ),
+        title: const Text(
+          'My Cart',
+          style: TextStyle(
+            fontFamily: 'Times New Roman',
+            fontStyle: FontStyle.italic,
           ),
-          Column(
-            children: [
-              const SizedBox(height: 20),
-              Expanded(
-                child: ListView.builder(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  itemCount: cartItems.length,
-                  itemBuilder: (context, index) {
-                    final item = cartItems[index];
-                    return Container(
-                      margin: const EdgeInsets.only(bottom: 16),
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        color: Colors.black.withOpacity(0.5),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Image.asset(
-                                item['image']!,
-                                width: 60,
-                                height: 60,
+        ),
+        centerTitle: true,
+      ),
+
+      body: cartItems.isEmpty
+          ? const Center(
+              child: Text(
+                'Cart is empty',
+                style: TextStyle(color: Colors.white70),
+              ),
+            )
+          : Column(
+              children: [
+                Expanded(
+                  child: ListView.builder(
+                    padding: const EdgeInsets.all(16),
+                    itemCount: cartItems.length,
+                    itemBuilder: (context, index) {
+                      final item = cartItems[index];
+
+                      return Container(
+                        margin: const EdgeInsets.only(bottom: 16),
+                        decoration: BoxDecoration(
+                          color: Colors.black.withOpacity(0.6),
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: Row(
+                          children: [
+                            /// IMAGE
+                            ClipRRect(
+                              borderRadius: const BorderRadius.horizontal(
+                                left: Radius.circular(16),
+                              ),
+                              child: Image.file(
+                                File(item.car.mainImage),
+                                width: 90,
+                                height: 90,
                                 fit: BoxFit.cover,
                               ),
-                              const Spacer(),
-                              IconButton(
-                                icon: const Icon(
-                                  Icons.delete,
-                                  color: Colors.red,
-                                ),
-                                onPressed: () {
-                                  // remove item from cart
-                                },
+                            ),
+
+                            const SizedBox(width: 12),
+
+                            /// INFO
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    item.car.name,
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                  Text(
+                                    'From: ${item.startDate.toString().substring(0, 10)}',
+                                    style: const TextStyle(
+                                      color: Colors.white70,
+                                    ),
+                                  ),
+                                  Text(
+                                    'To: ${item.endDate.toString().substring(0, 10)}',
+                                    style: const TextStyle(
+                                      color: Colors.white70,
+                                    ),
+                                  ),
+                                  Text(
+                                    'Total: ${item.totalPrice} ₪',
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ],
                               ),
-                            ],
+                            ),
+
+                            /// DELETE
+                            IconButton(
+                              icon: const Icon(Icons.delete, color: Colors.red),
+                              onPressed: () {
+                                setState(() {
+                                  cartItems.removeAt(index);
+                                });
+                              },
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+                ),
+
+                /// VERIFY BUTTON (Stylish)
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: GestureDetector(
+                    onTap: cartItems.isEmpty ? null : _verifyRental,
+                    child: Container(
+                      height: 55,
+                      width: double.infinity,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(30),
+                        gradient: LinearGradient(
+                          colors: cartItems.isEmpty
+                              ? [Colors.grey.shade700, Colors.grey.shade600]
+                              : [Colors.white, Colors.grey.shade400],
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.5),
+                            blurRadius: 8,
+                            offset: const Offset(0, 4),
                           ),
-                          const SizedBox(height: 8),
+                        ],
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: const [
+                          Icon(Icons.verified, color: Colors.black),
+                          SizedBox(width: 8),
                           Text(
-                            item['name']!,
-                            style: const TextStyle(
-                              color: Colors.white,
+                            'Verify Rental',
+                            style: TextStyle(
+                              color: Colors.black,
+                              fontSize: 18,
                               fontWeight: FontWeight.bold,
-                              fontSize: 16,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            item['price']!,
-                            style: const TextStyle(
-                              color: Colors.white70,
-                              fontSize: 14,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            item['date']!,
-                            style: const TextStyle(
-                              color: Colors.white70,
-                              fontSize: 12,
+                              letterSpacing: 1,
                             ),
                           ),
                         ],
                       ),
-                    );
-                  },
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.all(20),
-                child: ElevatedButton(
-                  onPressed: () {},
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color.fromARGB(255, 180, 180, 180),
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 14,
-                      horizontal: 40,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  child: const Text(
-                    'Verify',
-                    style: TextStyle(
-                      color: Color.fromARGB(255, 90, 90, 90),
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
                     ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
+    );
+  }
+
+  /// ================= VERIFY LOGIC =================
+  void _verifyRental() {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Confirm'),
+        content: const Text('Are you sure you want to rent these cars?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              _confirmRental();
+              Navigator.pop(context);
+            },
+            child: const Text('Confirm'),
           ),
         ],
       ),
     );
+  }
+
+  void _confirmRental() {
+    final Client currentClient = clientsList.first; // مثال
+
+    for (var item in cartItems) {
+      item.car.rented = true;
+
+      rentalsList.add(
+        Rental(
+          car: item.car,
+          startDate: item.startDate,
+          endDate: item.endDate,
+          totalPrice: item.totalPrice,
+          client: currentClient,
+        ),
+      );
+    }
+
+    setState(() {
+      cartItems.clear();
+    });
   }
 }
 

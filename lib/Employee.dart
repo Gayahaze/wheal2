@@ -5,6 +5,7 @@ import 'package:image_picker/image_picker.dart';
 import 'dart:ui';
 import 'package:project_app/Manager.dart';
 import 'package:project_app/Cars.dart';
+import 'ar.dart';
 
 class Employee extends StatelessWidget {
   const Employee({super.key});
@@ -892,38 +893,6 @@ class Manage extends StatelessWidget {
   }
 }
 
-// MODEL للسيارات
-class ar {
-  static int _autoId = 0;
-
-  final int id;
-  String name;
-  String color;
-  String brand;
-  int numberofcar;
-  bool rented;
-
-  String mainImage;
-  String sideImage;
-  String interiorImage;
-  String backImage;
-
-  ar({
-    required this.name,
-    required this.color,
-    required this.brand,
-    required this.numberofcar,
-    this.rented = false,
-    this.mainImage = '',
-    this.sideImage = '',
-    this.interiorImage = '',
-    this.backImage = '',
-  }) : id = ++_autoId;
-}
-
-// LIST لتخزين السيارات
-List<ar> carsList = [];
-
 class AddCar extends StatefulWidget {
   final String page;
   const AddCar({super.key, required this.page});
@@ -938,10 +907,13 @@ class _AddCarState extends State<AddCar> {
   final TextEditingController nameController = TextEditingController();
   final TextEditingController colorController = TextEditingController();
   final TextEditingController numberController = TextEditingController();
+  final TextEditingController priceController = TextEditingController();
+  final TextEditingController fuelController = TextEditingController();
+  final TextEditingController speedController = TextEditingController();
 
   String? selectedBrand;
+  bool rented = false;
 
-  // متغيرات لتخزين الصور
   File? mainImageFile;
   File? sideImageFile;
   File? interiorImageFile;
@@ -986,49 +958,15 @@ class _AddCarState extends State<AddCar> {
               key: _formKey,
               child: Column(
                 children: [
-                  // NAME
-                  TextFormField(
-                    controller: nameController,
-                    textAlign: TextAlign.center,
-                    validator: (value) => value == null || value.isEmpty
-                        ? 'Enter car name'
-                        : null,
-                    decoration: inputDecoration('Name of the Car'),
-                  ),
+                  buildTextField(nameController, 'Name of the Car'),
+                  buildTextField(colorController, 'Color'),
+                  buildNumberField(numberController, 'Number of Cars'),
+                  buildNumberField(priceController, 'Price'),
+                  buildNumberField(fuelController, 'Fuel'),
+                  buildNumberField(speedController, 'Top Speed'),
 
                   const SizedBox(height: 15),
 
-                  // COLOR
-                  TextFormField(
-                    controller: colorController,
-                    textAlign: TextAlign.center,
-                    validator: (value) =>
-                        value == null || value.isEmpty ? 'Enter color' : null,
-                    decoration: inputDecoration('Color'),
-                  ),
-
-                  const SizedBox(height: 15),
-
-                  // NUMBER
-                  TextFormField(
-                    controller: numberController,
-                    keyboardType: TextInputType.number,
-                    textAlign: TextAlign.center,
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Enter number of cars';
-                      }
-                      if (int.tryParse(value) == null) {
-                        return 'Enter valid number';
-                      }
-                      return null;
-                    },
-                    decoration: inputDecoration('Number of Cars'),
-                  ),
-
-                  const SizedBox(height: 20),
-
-                  // BRAND
                   DropdownButtonFormField<String>(
                     value: selectedBrand,
                     dropdownColor: Colors.black,
@@ -1056,48 +994,68 @@ class _AddCarState extends State<AddCar> {
                     },
                   ),
 
-                  const SizedBox(height: 30),
+                  CheckboxListTile(
+                    title: const Text('Rented'),
+                    value: rented,
+                    onChanged: (value) {
+                      setState(() {
+                        rented = value ?? false;
+                      });
+                    },
+                  ),
 
-                  // IMAGES PICKER
+                  const SizedBox(height: 20),
+
                   SizedBox(
                     height: 200,
                     child: ListView(
                       scrollDirection: Axis.horizontal,
                       children: [
-                        imagePickerBox('Main Image', (file) {
-                          setState(() => mainImageFile = file);
-                        }, mainImageFile),
-                        imagePickerBox('Side Image', (file) {
-                          setState(() => sideImageFile = file);
-                        }, sideImageFile),
-                        imagePickerBox('Interior Image', (file) {
-                          setState(() => interiorImageFile = file);
-                        }, interiorImageFile),
-                        imagePickerBox('Back Image', (file) {
-                          setState(() => backImageFile = file);
-                        }, backImageFile),
+                        imagePickerBox(
+                          'Main Image',
+                          (f) => setState(() => mainImageFile = f),
+                          mainImageFile,
+                        ),
+                        imagePickerBox(
+                          'Side Image',
+                          (f) => setState(() => sideImageFile = f),
+                          sideImageFile,
+                        ),
+                        imagePickerBox(
+                          'Interior Image',
+                          (f) => setState(() => interiorImageFile = f),
+                          interiorImageFile,
+                        ),
+                        imagePickerBox(
+                          'Back Image',
+                          (f) => setState(() => backImageFile = f),
+                          backImageFile,
+                        ),
                       ],
                     ),
                   ),
 
                   const SizedBox(height: 30),
 
-                  // ADD BUTTON
                   ElevatedButton(
                     onPressed: () {
                       if (_formKey.currentState!.validate()) {
-                        ar newCar = ar(
-                          name: nameController.text,
-                          color: colorController.text,
-                          brand: selectedBrand!,
-                          numberofcar: int.parse(numberController.text),
-                          mainImage: mainImageFile?.path ?? '',
-                          sideImage: sideImageFile?.path ?? '',
-                          interiorImage: interiorImageFile?.path ?? '',
-                          backImage: backImageFile?.path ?? '',
+                        carsList.add(
+                          ar(
+                            name: nameController.text,
+                            color: colorController.text,
+                            brand: selectedBrand!,
+                            numberofcar: int.parse(numberController.text),
+                            rented: rented,
+                            price: int.parse(priceController.text),
+                            fual: int.parse(fuelController.text),
+                            topspeed: int.parse(speedController.text),
+                            mainImage: mainImageFile?.path ?? '',
+                            sideImage: sideImageFile?.path ?? '',
+                            interiorImage: interiorImageFile?.path ?? '',
+                            backImage: backImageFile?.path ?? '',
+                          ),
                         );
-
-                        carsList.add(newCar);
 
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
@@ -1105,17 +1063,7 @@ class _AddCarState extends State<AddCar> {
                           ),
                         );
 
-                        // تنظيف الفورم
-                        nameController.clear();
-                        colorController.clear();
-                        numberController.clear();
-                        setState(() {
-                          selectedBrand = null;
-                          mainImageFile = null;
-                          sideImageFile = null;
-                          interiorImageFile = null;
-                          backImageFile = null;
-                        });
+                        clearForm();
                       }
                     },
                     child: const Text('Add Car'),
@@ -1128,6 +1076,48 @@ class _AddCarState extends State<AddCar> {
       ),
     );
   }
+
+  void clearForm() {
+    nameController.clear();
+    colorController.clear();
+    numberController.clear();
+    priceController.clear();
+    fuelController.clear();
+    speedController.clear();
+    setState(() {
+      selectedBrand = null;
+      rented = false;
+      mainImageFile = null;
+      sideImageFile = null;
+      interiorImageFile = null;
+      backImageFile = null;
+    });
+  }
+}
+
+Widget buildTextField(TextEditingController c, String hint) {
+  return Padding(
+    padding: const EdgeInsets.only(bottom: 15),
+    child: TextFormField(
+      controller: c,
+      textAlign: TextAlign.center,
+      validator: (v) => v == null || v.isEmpty ? 'Required' : null,
+      decoration: inputDecoration(hint),
+    ),
+  );
+}
+
+Widget buildNumberField(TextEditingController c, String hint) {
+  return Padding(
+    padding: const EdgeInsets.only(bottom: 15),
+    child: TextFormField(
+      controller: c,
+      keyboardType: TextInputType.number,
+      textAlign: TextAlign.center,
+      validator: (v) => v == null || int.tryParse(v) == null ? 'Invalid' : null,
+      decoration: inputDecoration(hint),
+    ),
+  );
 }
 
 // WIDGET لاختيار الصور
